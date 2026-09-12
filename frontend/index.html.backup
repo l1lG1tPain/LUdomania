@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>LUdomania</title>
+
+    <!-- НЕТ зума, нет масштаба — чисто мобильное поведение -->
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <link rel="stylesheet" href="/src/style.css" />
+</head>
+
+<body>
+<div id="app">
+    <header class="app-header">
+        <div class="profile-left">
+            <div id="profileAvatar" class="profile-avatar">
+                🦈
+                <div id="onlineDot" class="online-dot hidden"></div>
+            </div>
+
+            <div class="profile-text">
+                <div id="profileName" class="profile-name">Гость</div>
+                <div id="profileId" class="profile-id">AkulkaID: —</div>
+            </div>
+        </div>
+
+        <div class="profile-right">
+            <div class="header-balance">
+                <span id="headerBalance">0</span>
+                <img src="src/assets/LM.png" alt="LM">
+            </div>
+            <div class="header-level profile-lvl-badge">
+                LVL <span id="headerLevel">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Кнопка авторизации -->
+    <div class="auth-block">
+        <button id="login" class="btn primary">
+            Авторизоваться через Telegram
+        </button>
+    </div>
+
+    <main class="pages">
+
+        <!-- ФАРМ -->
+        <section id="pageFarm" class="page active">
+
+            <!-- Характеристика игрока -->
+            <div class="farm-stats">
+                <div class="stat-row">
+                    <span>Баланс:</span>
+                    <span id="balance" class="value">0</span>
+                    <span class="unit">LM</span>
+                </div>
+
+                <div class="stat-row">
+                    <span>Сила клика:</span>
+                    <span id="clickPower" class="value">1</span>
+                </div>
+
+                <div class="stat-row">
+                    <span>Всего кликов:</span>
+                    <span id="totalClicks" class="value">0</span>
+                </div>
+
+                <div class="stat-row">
+                    <span>Уровень:</span>
+                    <span id="playerLevel" class="value">0</span>
+                </div>
+
+                <div class="level-progress-container">
+                    <div id="levelProgressBar" class="level-progress-bar"></div>
+                </div>
+                <!-- динамически обновляемый текст про остаток кликов -->
+                <div id="levelHint" class="level-hint">Осталось: 0 кликов</div>
+            </div>
+
+            <!-- Большая кнопка клика → потом будет монета -->
+            <div id="bigClickArea" class="big-click-area">
+                <img id="bigClick" class="big-click" src="src/assets/LudoMoney.png" alt="LudoMoney" />
+            </div>
+
+            <!-- Кнопка улучшения -->
+            <button id="upgradeBtn" class="btn secondary">
+                Улучшить клик (стоимость: <span id="upgradeCost">10</span> LM)
+            </button>
+        </section>
+
+        <!-- АВТОМАТЫ -->
+        <section id="pageMiniGames" class="page">
+            <h2 class="section-title">🎲 Мини-игры</h2>
+
+            <!-- Новые игры -->
+            <div class="mini-games-grid">
+                <div class="mini-game-card" id="openCoinflip">
+                    <div class="mini-game-icon">🪙</div>
+                    <div class="mini-game-name">Монетка</div>
+                    <div class="mini-game-desc">Орёл или решка — х2</div>
+                </div>
+                <div class="mini-game-card" id="openMines">
+                    <div class="mini-game-icon">💣</div>
+                    <div class="mini-game-name">Мины</div>
+                    <div class="mini-game-desc">Открывай клетки, не взорвись</div>
+                </div>
+                <div class="mini-game-card" id="openDice">
+                    <div class="mini-game-icon">🎲</div>
+                    <div class="mini-game-name">Кости</div>
+                    <div class="mini-game-desc">Угадай число — до х6</div>
+                </div>
+            </div>
+
+            <h2 class="section-title" style="margin-top:20px">🎰 Автоматы</h2>
+            <div id="machines" class="machine-grid"></div>
+        </section>
+
+        <!-- ИНВЕНТАРЬ -->
+        <section id="pageInventory" class="page">
+            <!-- ИНВЕНТАРЬ -->
+            <h2 class="section-title">👛 Инвентарь</h2>
+
+            <!-- табы Все / Коллекции -->
+            <div class="inventory-tabs">
+                <button id="inventoryTabAll" class="inventory-tab active">Все</button>
+                <button id="inventoryTabCollections" class="inventory-tab">Коллекции</button>
+            </div>
+
+            <!-- режим: Все предметы -->
+            <div id="inventoryAll" class="inventory-view">
+                <div id="inventory"></div>
+            </div>
+
+            <!-- режим: Коллекции -->
+            <div id="inventoryCollections" class="inventory-view hidden">
+                <!-- сюда JS будет рендерить коллекции -->
+            </div>
+        </section>
+
+
+        <!-- ПРОФИЛЬ (отдельная страница, открывается из хедера) -->
+        <section id="pageProfile" class="page">
+<!--            <h2 class="section-title">👤 Профиль</h2>-->
+
+            <!-- Главная карточка профиля -->
+            <div class="profile-page-main-card">
+                <div class="profile-page-header">
+                    <div id="profilePageAvatar" class="profile-avatar-big"></div>
+
+                    <div class="profile-page-header-text">
+                        <div id="profilePageName" class="profile-name-big">Игрок</div>
+                        <div id="profilePageAkulkaId" class="profile-id">AkulkaID: —</div>
+
+                        <div class="profile-header-badges">
+                            <span class="profile-lvl-badge">
+                                LVL <span id="profilePageLevel">0</span>
+                            </span>
+                            <span id="profilePageLeague" class="profile-league-chip">
+                                🥉 Бронза
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Прогресс лиги -->
+                <div class="profile-league-progress">
+                    <div class="profile-league-progress-bar">
+                        <div id="profileLeagueProgressFill" class="profile-league-progress-fill"></div>
+                    </div>
+                    <div id="profileLeagueProgressText" class="profile-league-progress-text">
+                        Прогресс лиги: 0%
+                    </div>
+                </div>
+
+                <div class="profile-rating-grid">
+                    <!-- 1. Ранг игрока -->
+                    <div class="profile-rating-card">
+                        <div class="rating-label">Ранг игрока</div>
+                        <div class="rating-main">
+                            <span id="profileRankTitle" class="rank-title-text">🐣 Новобранец</span>
+                        </div>
+                        <div class="rating-sub">
+                            LVL <span id="profileRatingLevelValue">0</span>,
+                            <span id="profileRatingLeagueChip">🥉 Бронза</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Сколько нафармил -->
+                    <div class="profile-rating-card">
+                        <div class="rating-label">Сколько нафармил</div>
+                        <div class="rating-main">
+                            <span id="profileRatingTotalEarned" class="rating-main-big">0</span>
+                            <span class="rating-unit">LM</span>
+                        </div>
+                        <div class="rating-sub">
+                            Сейчас на руках:
+                            <span id="profileRatingCurrentBalance">0</span> LM
+                        </div>
+                        <div class="rating-sub">
+                            <span id="profileWealthRankChip" class="rating-chip">💰 Начинающий фармер</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Коллекция -->
+                    <div class="profile-rating-card">
+                        <div class="rating-label">Коллекция</div>
+                        <div class="rating-main">
+                            <span id="profileRatingCollectionValue" class="rating-main-big">0</span>
+                            <span class="rating-unit">LM</span>
+                        </div>
+                        <div class="rating-sub">
+                            Призов:
+                            <span id="profileRatingCollectionCount">0</span>
+                        </div>
+                        <div class="rating-sub">
+                            <span id="profileCollectorRankChip" class="rating-chip">🎴 Коллекционер-новичок</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Блок "Мой прогресс" -->
+            <h3 class="profile-subtitle">📈 Мой прогресс</h3>
+            <div class="profile-stats-grid">
+                <div class="profile-stat-card">
+                    <div class="label">Всего кликов</div>
+                    <div id="profilePageTotalClicks" class="value">0</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="label">Сила клика</div>
+                    <div id="profilePageClickPower" class="value">1</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="label">Всего заработано</div>
+                    <div id="profilePageTotalEarned" class="value">0</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="label">Всего потрачено</div>
+                    <div id="profilePageTotalSpent" class="value">0</div>
+                </div>
+            </div>
+
+            <!-- Коллекция + статистика по играм -->
+            <h3 class="profile-subtitle">🎁 Коллекция и игры</h3>
+            <div class="profile-stats-grid">
+                <div class="profile-stat-card">
+                    <div class="label">Стоимость коллекции</div>
+                    <div class="value">
+                        <span id="profileCollectionValue">0</span> LM
+                    </div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="label">Мои игры</div>
+                    <div id="profileMyGames" class="value">0</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="label">Мой винрейт</div>
+                    <div id="profileMyWinrate" class="value">0%</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="label">Глобальные игры</div>
+                    <div id="profileGlobalGames" class="value">0</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="label">Глобальные победы</div>
+                    <div id="profileGlobalWins" class="value">0</div>
+                </div>
+            </div>
+            <div id="profileGlobalWinrateHint" class="profile-hint">
+                Глобальный винрейт: 0%
+            </div>
+            <h3 class="profile-subtitle">🏆 Рейтинг игроков</h3>
+            <div id="profileLeaderboard" class="profile-leaderboard">
+                <div class="profile-leaderboard-tabs">
+                    <button id="leaderboardTabLevel" class="leaderboard-tab active">
+                        По уровню
+                    </button>
+                    <button id="leaderboardTabWealth" class="leaderboard-tab">
+                        По богатству
+                    </button>
+                    <button id="leaderboardTabCollection" class="leaderboard-tab">
+                        По коллекции
+                    </button>
+                </div>
+
+                <div class="profile-leaderboard-header">
+                    <span class="pl-col-name">НИК</span>
+                    <span class="pl-col-metric">ХАРАКТЕРИСТИКА</span>
+                    <span class="pl-col-place">№</span>
+                </div>
+
+                <div id="profileLeaderboardList" class="profile-leaderboard-list">
+                    <!-- сюда JS будет рендерить строки игроков -->
+                </div>
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+    <!-- =============================== -->
+    <!-- 👛 МОДАЛКА ПРЕДМЕТА ИНВЕНТАРЯ  -->
+    <!-- =============================== -->
+    <div id="inventoryModal" class="inventory-modal hidden">
+        <div class="inventory-modal-dialog">
+            <button id="inventoryModalClose" class="inventory-modal-close">✕</button>
+
+            <div class="inventory-modal-body">
+                <div id="inventoryModalEmoji" class="inventory-modal-emoji"></div>
+
+                <div class="inventory-modal-main">
+                    <div id="inventoryModalName" class="inventory-modal-name">
+                        Название приза
+                    </div>
+
+                    <div class="inventory-modal-row">
+                        <span id="inventoryModalRarity" class="inventory-modal-rarity">
+                            Редкость
+                        </span>
+                        <span id="inventoryModalValue" class="inventory-modal-value">
+                            0 LM
+                        </span>
+                    </div>
+
+                    <div class="inventory-modal-progress">
+                        <div class="inv-progress">
+                            <div class="inv-progress-bar">
+                                <div id="inventoryModalProgressFill" class="inv-progress-fill"></div>
+                            </div>
+                            <div id="inventoryModalProgressText" class="inv-progress-text">
+                                0 / 0
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="inventory-modal-sell">
+                        <div class="inventory-modal-sell-title">Продать❓</div>
+                        <div class="inventory-modal-sell-buttons">
+                            <button id="inventorySell1" class="btn tertiary small">x1</button>
+                            <button id="inventorySell10" class="btn tertiary small">x10</button>
+                            <button id="inventorySellAll" class="btn tertiary small">All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================== -->
+    <!-- ❓ ПОДТВЕРЖДЕНИЕ ПРОДАЖИ        -->
+    <!-- =============================== -->
+    <div id="sellConfirmModal" class="inventory-modal inventory-confirm hidden">
+        <div class="inventory-modal-dialog">
+            <div id="sellConfirmText" class="inventory-confirm-text">
+                Продать предмет?
+            </div>
+            <div class="inventory-confirm-buttons">
+                <button id="sellConfirmNo" class="btn secondary">Нет, оставить 🧸</button>
+                <button id="sellConfirmYes" class="btn danger">Да, продать 💸</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- =============================== -->
+    <!-- 🎰 ФУЛЛСКРИН ЭКРАН АВТОМАТА    -->
+    <!-- =============================== -->
+    <div id="machineOverlay" class="machine-overlay hidden">
+        <div class="machine-shell">
+            <button id="machineCloseBtn" class="machine-close">✕</button>
+
+            <div class="machine-header-line">
+                <div id="machineTitle" class="machine-title">Автомат</div>
+                <div class="machine-price">
+                    <span id="machinePrice">0</span> LM / игра
+                </div>
+            </div>
+
+            <div class="machine-viewport">
+                <div class="machine-claw"></div>
+                <div class="machine-boxes">
+                    <div class="machine-box"></div>
+                    <div class="machine-box"></div>
+                    <div class="machine-box"></div>
+                </div>
+            </div>
+
+            <div id="machineResult" class="machine-result hidden">
+                <div id="machineResultEmoji" class="machine-result-emoji"></div>
+                <div id="machineResultText" class="machine-result-text"></div>
+            </div>
+
+            <button id="machinePlayBtn" class="btn primary machine-main-btn">
+                Играть
+            </button>
+
+            <div id="machinePrizeStrip" class="machine-prize-strip"></div>
+
+            <!-- Ламповая подсказка про шансы -->
+            <div id="machineChancesHint" class="machine-hint">
+                Шансы считаются по редкости и составу автомата.
+                Реальные проценты могут чуть плавать из-за глобальных лимитов и рандома 💫
+            </div>
+
+            <!-- Новый блок статистики по автомату -->
+            <div id="machineStatsSummary" class="machine-stats-summary">
+                <!-- Заполняется из main.js -->
+            </div>
+
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" data-target="pageFarm">
+            <span class="nav-icon">🟡</span>
+            <span class="nav-label">Фарм</span>
+        </div>
+
+        <div class="nav-item" data-target="pageMiniGames">
+            <span class="nav-icon">🎰</span>
+            <span class="nav-label">Игры</span>
+        </div>
+
+        <div class="nav-item" data-target="pageInventory">
+            <span class="nav-icon">👛</span>
+            <span class="nav-label">Инвентарь</span>
+        </div>
+    </nav>
+
+    <!-- ===== МОНЕТКА ===== -->
+    <div id="coinflipOverlay" class="game-overlay hidden">
+        <div class="game-modal">
+            <button id="coinflipClose" class="modal-close">✕</button>
+            <h2>🪙 Монетка</h2>
+            <div id="coinflipCoin" class="coinflip-coin">🪙</div>
+            <div class="game-controls">
+                <input id="coinflipBet" type="number" placeholder="Ставка LM" min="1" class="bet-input"/>
+                <div class="coinflip-sides">
+                    <button id="coinflipHeads" class="side-btn">🦅 Орёл</button>
+                    <button id="coinflipTails" class="side-btn">🌊 Решка</button>
+                </div>
+                <button id="coinflipFlipBtn" class="btn primary">Бросить!</button>
+            </div>
+            <div id="coinflipResult" class="coinflip-result"></div>
+        </div>
+    </div>
+
+    <!-- ===== МИНЫ ===== -->
+    <div id="minesOverlay" class="game-overlay hidden">
+        <div class="game-modal">
+            <button id="minesClose" class="modal-close">✕</button>
+            <h2>💣 Мины</h2>
+            <div class="game-controls">
+                <input id="minesBet" type="number" placeholder="Ставка LM" min="1" class="bet-input"/>
+                <label>Мин: <input id="minesMinesCount" type="number" value="3" min="1" max="24" class="bet-input small"/></label>
+                <div class="mines-info">Множитель: <span id="minesMultiplier">1.00x</span></div>
+            </div>
+            <div id="minesGrid" class="mines-grid"></div>
+            <div id="minesResult" class="mines-result"></div>
+            <button id="minesStartBtn" class="btn primary">Начать игру</button>
+            <button id="minesCashoutBtn" class="btn success hidden">💰 Забрать выигрыш</button>
+        </div>
+    </div>
+
+    <!-- ===== КОСТИ ===== -->
+    <div id="diceOverlay" class="game-overlay hidden">
+        <div class="game-modal">
+            <button id="diceClose" class="modal-close">✕</button>
+            <h2>🎲 Кости</h2>
+            <div id="diceDisplay" class="dice-display">🎲</div>
+            <div class="game-controls">
+                <input id="diceBet" type="number" placeholder="Ставка LM" min="1" class="bet-input"/>
+                <div class="dice-guess-row">
+                    <button id="diceGuessMinus" class="dice-adj">−</button>
+                    <span class="dice-guess-label">Ставлю на: <b id="diceGuess">3</b></span>
+                    <button id="diceGuessPlus"  class="dice-adj">+</button>
+                </div>
+                <div class="dice-payouts">
+                    Точно → <b>×6</b> &nbsp; ±1 → <b>×2</b> &nbsp; ±2 → <b>×1.5</b>
+                </div>
+                <button id="diceRollBtn" class="btn primary">Бросить кости!</button>
+            </div>
+            <div id="diceResult" class="dice-result"></div>
+        </div>
+    </div>
+
+
+</div>
+
+<!-- MAIN JS -->
+<script type="module" src="/src/main.js"></script>
+
+</body>
+</html>

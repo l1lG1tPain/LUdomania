@@ -16,6 +16,10 @@
     --glass-overlay: rgba(12, 10, 18, 0.9);
     --shadow-dark: #000000;
     --shadow-accent: #4a1d8a;
+    --mythical-color: #e91e63;      /* Bright pink for MYTHICAL rarity */
+    --mythical-dark: #b8014f;       /* Darker pink shadow */
+    --mythical-light: #ff6b9d;      /* Lighter pink glow */
+    --mythical-glow: rgba(233, 30, 99, 0.4);  /* Pink glow for animations */
 }
 
 * {
@@ -1278,6 +1282,68 @@ h3 { font-size: 16px; }
     margin: 16px 0;
 }
 
+/* ======== OPENED COLLECTIONS ======== */
+
+.profile-opened-collections {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.opened-collection-item {
+    padding: 12px;
+    background: var(--card-bg);
+    border: 3px solid var(--border-color);
+    box-shadow: 4px 4px 0 var(--shadow-dark);
+}
+
+.opened-collection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+}
+
+.opened-collection-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    color: var(--accent-light);
+    text-shadow: 2px 2px 0 var(--shadow-accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.opened-collection-emoji {
+    font-size: 16px;
+}
+
+.opened-collection-bonus {
+    font-size: 10px;
+    color: #4ade80;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    padding: 8px;
+    background: rgba(74, 222, 128, 0.1);
+    border-left: 3px solid #4ade80;
+    line-height: 1.4;
+}
+
+.opened-collections-empty {
+    text-align: center;
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px dashed var(--border-color);
+    color: var(--muted-text);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+
 /* ======== LEADERBOARD ======== */
 
 .profile-leaderboard-tabs {
@@ -1870,8 +1936,35 @@ h3 { font-size: 16px; }
     50% { transform: translateY(-4px); }
 }
 
+
+@keyframes mythicalGlow {
+    0% {
+        box-shadow: 0 0 10px var(--mythical-dark), 0 0 20px var(--mythical-color);
+    }
+    50% {
+        box-shadow: 0 0 20px var(--mythical-light), 0 0 40px var(--mythical-color), 0 0 60px rgba(233, 30, 99, 0.3);
+    }
+    100% {
+        box-shadow: 0 0 10px var(--mythical-dark), 0 0 20px var(--mythical-color);
+    }
+}
 /* ======== RESPONSIVE ======== */
 
+
+/* ======== MYTHICAL PRIZE STYLING ======== */
+
+.prize-mythical,
+.prize-icon.prize-mythical {
+    animation: mythicalGlow 2.4s ease-in-out infinite;
+    color: var(--mythical-light);
+    text-shadow: 0 0 8px var(--mythical-color), 0 0 4px var(--mythical-dark);
+    border-color: var(--mythical-color);
+}
+
+.prize-icon-img.prize-mythical {
+    filter: drop-shadow(0 0 12px var(--mythical-color)) drop-shadow(0 0 6px var(--mythical-dark));
+    animation: mythicalGlow 2.4s ease-in-out infinite;
+}
 @media (max-width: 768px) {
     #app {
         padding: 0 8px 90px;

@@ -1901,6 +1901,40 @@ export const COLLECTIONS = {
             "nft_shark_058", "nft_shark_057", "nft_ebla_048",
             "ludo_core", "abyss_pearl", "legendary_game", "star_crystal"
         ],
+
+    // ===== NFT КОЛЛЕКЦИИ (НОВОЕ) =====
+
+    nft_shark_pack: {
+        id: "nft_shark_pack",
+        name: "Акулий королевство",
+        emoji: "🦈👑",
+        description: "Соберём топовых акул и станем королями морской пучины!",
+        requiredPrizeIds: [
+            "nft_shark_058", "nft_shark_057", "nft_shark_056",
+            "nft_shark_055", "nft_shark_054", "nft_shark_053",
+            "nft_shark_052", "nft_shark_051", "nft_shark_050", "nft_shark_049"
+        ],
+        bonus: {
+            type: "globalMultiplier",
+            value: 1.4,  // x1.4 множитель ко всем LM
+        },
+    },
+
+    nft_ebla_pack: {
+        id: "nft_ebla_pack",
+        name: "Мемный Лорд",
+        emoji: "😂👑",
+        description: "Топовые мемы всех времён — ты станешь повелителем лулза!",
+        requiredPrizeIds: [
+            "nft_ebla_049", "nft_ebla_048", "nft_ebla_047",
+            "nft_ebla_046", "nft_ebla_045", "nft_ebla_044",
+            "nft_ebla_043", "nft_ebla_042", "nft_ebla_041", "nft_ebla_040"
+        ],
+        bonus: {
+            type: "globalMultiplier",
+            value: 1.5,  // x1.5 множитель ко всем LM (мемы сильнее!)
+        },
+    },
         bonus: { type: "globalMultiplier", value: 2.5 },
     },
 };
@@ -1947,4 +1981,87 @@ export function getPrizeVisual(prizeId) {
 
 export function randomFrom(array) {
     return array[Math.floor(Math.random() * array.length)];
+}
+/**
+ * Выбирает приз из пула с взвешиванием по редкости и весу приза
+ * @param {string[]} prizePoolIds - массив ID призов для выбора
+ * @param {number} playerLuck - процент удачи игрока (0-100)
+ * @returns {string} ID выбранного приза
+ */
+export function selectWeightedPrize(prizePoolIds, playerLuck = 0) {
+    if (!prizePoolIds || prizePoolIds.length === 0) {
+        console.warn("selectWeightedPrize: empty prize pool");
+        return null;
+    }
+
+    // Если только один приз - возвращаем его
+    if (prizePoolIds.length === 1) {
+        return prizePoolIds[0];
+    }
+
+    // Вычисляем веса для каждого приза
+    const weights = prizePoolIds.map(prizeId => {
+        const prize = PRIZES[prizeId];
+        if (!prize) return 0;
+
+        const rarityMeta = RARITY_META[prize.rarity] || { weight: 100 };
+        const prizeWeight = prize.weight !== undefined ? prize.weight : 1;
+        
+        // Итоговый вес = вес приза × вес редкости
+        return prizeWeight * rarityMeta.weight;
+    });
+
+    // Вычисляем сумму всех весов
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+
+    if (totalWeight <= 0) {
+        console.warn("selectWeightedPrize: total weight is zero, returning random");
+        return randomFrom(prizePoolIds);
+    }
+
+    // Генерируем случайное число от 0 до totalWeight
+    let random = Math.random() * totalWeight;
+
+    // Находим приз по накопленному весу
+    for (let i = 0; i < prizePoolIds.length; i++) {
+        random -= weights[i];
+        if (random <= 0) {
+            return prizePoolIds[i];
+        }
+    }
+
+    // Fallback (на случай ошибок точности с float)
+    return prizePoolIds[prizePoolIds.length - 1];
+}
+
+/**
+ * Вычисляет вероятность каждого приза из пула (для отладки)
+ * @param {string[]} prizePoolIds - массив ID призов
+ * @returns {Object} объект с вероятностями: { prizeId: probability }
+ */
+export function calculatePrizeProbabilities(prizePoolIds) {
+    if (!prizePoolIds || prizePoolIds.length === 0) {
+        return {};
+    }
+
+    const weights = prizePoolIds.map(prizeId => {
+        const prize = PRIZES[prizeId];
+        if (!prize) return 0;
+
+        const rarityMeta = RARITY_META[prize.rarity] || { weight: 100 };
+        const prizeWeight = prize.weight !== undefined ? prize.weight : 1;
+        
+        return prizeWeight * rarityMeta.weight;
+    });
+
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+
+    if (totalWeight <= 0) return {};
+
+    const probabilities = {};
+    prizePoolIds.forEach((prizeId, i) => {
+        probabilities[prizeId] = (weights[i] / totalWeight) * 100;  // проценты
+    });
+
+    return probabilities;
 }

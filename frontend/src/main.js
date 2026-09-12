@@ -28,12 +28,19 @@ import {
     calculateLevelState,
     randomFrom,
 } from "./gameConfig.js";
+import {
+    checkAndUnlockCollections,
+    applyCollectionBonuses,
+    calculateTotalClickPower,
+    calculateTotalWinAmount,
+} from "./profileLogic.js";
 
 import {
     buildProfileViewModel,
     renderProfileFromUserDoc,
     updateProfileCollectionValue,
     updateProfileGameStats,
+    renderOpenedCollections,
 } from "./profileLogic.js";
 
 import { getLeagueForLevel } from "./leagueLogic.js";
@@ -147,6 +154,7 @@ let authInProgress = false;
 let clickMultiplier          = 1;
 let sellBonusMultiplier      = 1;
 let upgradeDiscountMultiplier= 1;
+let openedCollections      = [];  // массив ID открытых коллекций
 let machineWinBonusMap       = {};
 let dailyRewardMultiplier    = 1;
 let passiveIncomePerClick    = 0;
@@ -1000,6 +1008,7 @@ function openInventoryModal(item) {
     if (inventoryModalRarityEl) {
         inventoryModalRarityEl.textContent = rarityMeta.label;
         inventoryModalRarityEl.style.color = rarityMeta.color;
+        inventoryModalRarityEl.classList.toggle("prize-mythical", rarityKey === "mythical");
     }
     if (inventoryModalValueEl)  inventoryModalValueEl.textContent  = `${value} LM`;
     if (inventoryModalCountEl)  inventoryModalCountEl.textContent  = `x${count}`;
@@ -1117,6 +1126,7 @@ function renderInventory(items) {
 
     totalCollectionValue = totalValue;
 
+    renderOpenedCollections(openedCollections, COLLECTIONS);
     updateProfileCollectionValue(totalValue, totalCount);
     renderStatsFromState();
     renderCollectionsFromInventory(items);
@@ -1243,6 +1253,17 @@ function subscribeToInventory(userUid) {
 
     onSnapshot(invCol, (snap) => {
         const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        
+        // Преобразуем items в inventory object { prizeId: count }
+        const inventoryObj = {};
+        items.forEach(item => {
+            inventoryObj[item.id] = item.count || 0;
+        });
+        
+        // Обновляем коллекции и их бонусы
+        updateCollectionsAndBonuses(inventoryObj);
+        
+        // Отрисовываем инвентарь
         renderInventory(items);
     });
 }
@@ -1259,6 +1280,7 @@ function subscribeToUser(userUid) {
         balance     = Math.round(data.balance ?? 0);
         clickPower  = data.clickPower  ?? 1;
         totalClicks = data.totalClicks ?? 0;
+        openedCollections = data.openedCollections || [];
 
         const levelState = calculateLevelState(totalClicks);
         currentLevel     = levelState.level;
@@ -1276,6 +1298,9 @@ function subscribeToUser(userUid) {
             levelState.level,
             balance
         );
+        
+        // Отрисовываем открытые коллекции
+        renderOpenedCollections(openedCollections, COLLECTIONS);
 
         initProfileLeaderboards(uid, {
             name:
@@ -1482,10 +1507,20 @@ function getPrizeWeight(prizeId) {
     const prize = PRIZES[prizeId];
     if (!prize) return 1;
 
+    // Сначала проверяем если приз имеет собственный weight (для NFT)
+    if (typeof prize.weight === "number" && prize.weight > 0) {
+        const rarityKey  = prize.rarity || "common";
+        const rarityMeta = RARITY_META[rarityKey] || { weight: 100 };
+        // Итоговый вес = вес приза × вес редкости
+        return prize.weight * rarityMeta.weight;
+    }
+
+    // Fallback: используем dropWeight если определён
     if (typeof prize.dropWeight === "number" && prize.dropWeight > 0) {
         return prize.dropWeight;
     }
 
+    // Последний fallback: используем вес редкости
     const rarityKey  = prize.rarity || "common";
     const rarityMeta = RARITY_META[rarityKey] || {};
     if (typeof rarityMeta.weight === "number" && rarityMeta.weight > 0) {
@@ -1493,6 +1528,7 @@ function getPrizeWeight(prizeId) {
     }
 
     return 1;
+}
 }
 
 function getMachinePrizeChances(machine) {
@@ -1808,6 +1844,33 @@ async function grantPrizeWithGlobalLimit(machine) {
 }
 
 // ==================== Логика спина автомата ====================
+
+async function updateCollectionsAndBonuses(inventory) {
+    try {
+        // Проверяем открыты ли новые коллекции
+        const newOpenedCollections = checkAndUnlockCollections(inventory, COLLECTIONS);
+        
+        // Если есть новые открытые коллекции, сохраняем в Firebase
+        if (newOpenedCollections.length !== openedCollections.length) {
+            openedCollections = newOpenedCollections;
+            
+            await updateDoc(userRef, {
+                openedCollections: openedCollections,
+            }).catch(e => console.error("update collections error", e));
+        }
+        
+        // Применяем бонусы
+        const bonuses = applyCollectionBonuses(openedCollections, COLLECTIONS);
+        clickMultiplier = bonuses.clickMultiplier;
+        sellBonusMultiplier = 1 + (bonuses.sellBonus / 100);
+        upgradeDiscountMultiplier = 1 - (bonuses.upgradeDiscount / 100);
+        machineWinBonusMap = bonuses.machineWinBonuses || {};
+        dailyRewardMultiplier = 1 + (bonuses.passiveIncome / 100);
+        passiveIncomePerClick = bonuses.passiveIncome || 0;
+    } catch (e) {
+        console.error("updateCollectionsAndBonuses error", e);
+    }
+}
 
 async function spinMachine(machineId) {
     if (!uid || !userRef) {

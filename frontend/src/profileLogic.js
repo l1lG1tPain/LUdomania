@@ -409,3 +409,269 @@ export function renderProfileFromUserDoc(userDocData, level, balance) {
     renderProfileHeader(vm);
     renderProfilePageBase(vm);
 }
+
+// ============================
+// Функции для работы с коллекциями (НОВОЕ)
+// ============================
+
+/**
+ * Проверяет какие коллекции открыты на основе инвентаря игрока
+ * @param {Object} userInventory - объект { prizeId: count, ... }
+ * @param {Object} allCollections - объект коллекций из gameConfig
+ * @returns {Array<string>} список ID открытых коллекций
+ */
+export function checkAndUnlockCollections(userInventory = {}, allCollections = {}) {
+    const openedCollections = [];
+
+    for (const collectionId in allCollections) {
+        const collection = allCollections[collectionId];
+        if (!collection || !Array.isArray(collection.requiredPrizeIds)) {
+            continue;
+        }
+
+        // Проверяем, есть ли все требуемые призы
+        const allPrizesPresent = collection.requiredPrizeIds.every(prizeId => {
+            return (userInventory[prizeId] || 0) > 0;
+        });
+
+        if (allPrizesPresent) {
+            openedCollections.push(collectionId);
+        }
+    }
+
+    return openedCollections;
+}
+
+/**
+ * Применяет бонусы от открытых коллекций
+ * @param {Array<string>} openedCollectionIds - список ID открытых коллекций
+ * @param {Object} allCollections - объект коллекций из gameConfig
+ * @param {Object} currentStats - текущие параметры игрока (balance, level, luck и т.д.)
+ * @returns {Object} объект с применёнными бонусами
+ */
+export function applyCollectionBonuses(openedCollectionIds = [], allCollections = {}, currentStats = {}) {
+    const appliedBonuses = {
+        clickMultiplier: 1,
+        globalMultiplier: 1,
+        machineWinBonuses: {}, // { machineId: percentBonus }
+        sellBonus: 0,
+        passiveIncome: 0,
+        upgradeDiscount: 0,
+    };
+
+    if (!Array.isArray(openedCollectionIds)) {
+        return appliedBonuses;
+    }
+
+    for (const collectionId of openedCollectionIds) {
+        const collection = allCollections[collectionId];
+        if (!collection || !collection.bonus) {
+            continue;
+        }
+
+        const bonus = collection.bonus;
+
+        switch (bonus.type) {
+            case "clickMultiplier":
+                // x1.3 на клик
+                if (typeof bonus.value === "number") {
+                    appliedBonuses.clickMultiplier *= bonus.value;
+                }
+                break;
+
+            case "globalMultiplier":
+                // x1.5 на все LM
+                if (typeof bonus.value === "number") {
+                    appliedBonuses.globalMultiplier *= bonus.value;
+                }
+                break;
+
+            case "machineWinBonus":
+                // +12% к шансу выигрыша конкретной машины
+                if (bonus.machineId && typeof bonus.percent === "number") {
+                    appliedBonuses.machineWinBonuses[bonus.machineId] =
+                        (appliedBonuses.machineWinBonuses[bonus.machineId] || 0) + bonus.percent;
+                }
+                break;
+
+            case "sellBonus":
+                // +25% к цене продажи
+                if (typeof bonus.percent === "number") {
+                    appliedBonuses.sellBonus += bonus.percent;
+                }
+                break;
+
+            case "passiveIncome":
+                // +N LM пассива
+                if (typeof bonus.value === "number") {
+                    appliedBonuses.passiveIncome += bonus.value;
+                }
+                break;
+
+            case "upgradeDiscount":
+                // -25% к цене апгрейдов
+                if (typeof bonus.percent === "number") {
+                    appliedBonuses.upgradeDiscount += bonus.percent;
+                }
+                break;
+
+            default:
+                console.warn(`Unknown collection bonus type: ${bonus.type}`);
+        }
+    }
+
+    return appliedBonuses;
+}
+
+/**
+ * Рассчитывает итоговую силу клика с учётом бонусов коллекций
+ * @param {number} baseClickPower - базовая сила клика
+ * @param {Array<string>} openedCollectionIds - открытые коллекции
+ * @param {Object} allCollections - объект коллекций
+ * @returns {number} итоговая сила клика
+ */
+export function calculateTotalClickPower(baseClickPower = 2, openedCollectionIds = [], allCollections = {}) {
+    const bonuses = applyCollectionBonuses(openedCollectionIds, allCollections);
+    return baseClickPower * bonuses.clickMultiplier;
+}
+
+/**
+ * Рассчитывает итоговый выигрыш с учётом бонусов коллекций
+ * @param {number} baseWinAmount - базовый размер выигрыша
+ * @param {Array<string>} openedCollectionIds - открытые коллекции
+ * @param {Object} allCollections - объект коллекций
+ * @returns {number} итоговый размер выигрыша
+ */
+export function calculateTotalWinAmount(baseWinAmount = 100, openedCollectionIds = [], allCollections = {}) {
+    const bonuses = applyCollectionBonuses(openedCollectionIds, allCollections);
+    return Math.round(baseWinAmount * bonuses.globalMultiplier);
+}
+
+/**
+ * Функции для отображения открытых коллекций в профиле
+ */
+
+const domOpenedCollections = {
+    containerEl: null,
+};
+
+export function ensureOpenedCollectionsDom() {
+    if (!domOpenedCollections.containerEl) {
+        domOpenedCollections.containerEl = document.getElementById("profileOpenedCollectionsContainer");
+    }
+}
+
+/**
+ * Описывает бонус коллекции в человеческом формате
+ */
+function describeCollectionBonus(bonus) {
+    if (!bonus || typeof bonus !== "object") {
+        return "Особый бонус коллекции";
+    }
+
+    const getPercent = () => {
+        if (bonus.percent != null) return bonus.percent;
+        if (bonus.value != null) return bonus.value * 100;
+        return 0;
+    };
+
+    if (bonus.type === "clickMultiplier") {
+        const value = bonus.value ?? 1;
+        return `✖️ Множитель клика: x${value}`;
+    }
+
+    if (bonus.type === "globalMultiplier") {
+        const value = bonus.value ?? 1;
+        return `🌍 Глобальный множитель: x${value.toFixed(2)}`;
+    }
+
+    if (bonus.type === "machineWinBonus") {
+        const pct = getPercent();
+        return `🎰 +${pct.toFixed(0)}% к шансу выигрыша`;
+    }
+
+    if (bonus.type === "sellBonus") {
+        const pct = getPercent();
+        return `💰 +${pct.toFixed(0)}% к цене продажи`;
+    }
+
+    if (bonus.type === "upgradeDiscount") {
+        const pct = getPercent();
+        return `⚙️ −${pct.toFixed(0)}% к цене апгрейда`;
+    }
+
+    if (bonus.type === "passiveIncome") {
+        const v = bonus.value ?? 0;
+        return `💸 Пассивный доход: +${v} LM за клик`;
+    }
+
+    return bonus.description || "Особый бонус коллекции";
+}
+
+/**
+ * Отрисовывает список открытых коллекций с их бонусами
+ */
+export function renderOpenedCollections(openedCollectionIds = [], allCollections = {}) {
+    ensureOpenedCollectionsDom();
+    const container = domOpenedCollections.containerEl;
+    
+    if (!container) return;
+    
+    container.innerHTML = "";
+    
+    if (!Array.isArray(openedCollectionIds) || openedCollectionIds.length === 0) {
+        const emptyMsg = document.createElement("div");
+        emptyMsg.className = "opened-collections-empty";
+        emptyMsg.textContent = "Нет открытых коллекций. Собери все предметы коллекции!";
+        container.appendChild(emptyMsg);
+        return;
+    }
+    
+    openedCollectionIds.forEach((collectionId) => {
+        const collection = allCollections[collectionId];
+        if (!collection) return;
+        
+        const item = document.createElement("div");
+        item.className = "opened-collection-item";
+        
+        const header = document.createElement("div");
+        header.className = "opened-collection-header";
+        
+        const title = document.createElement("div");
+        title.className = "opened-collection-title";
+        
+        const emoji = document.createElement("span");
+        emoji.className = "opened-collection-emoji";
+        emoji.textContent = collection.emoji || "🎯";
+        
+        const name = document.createElement("span");
+        name.textContent = collection.name || collectionId;
+        
+        title.appendChild(emoji);
+        title.appendChild(name);
+        
+        const status = document.createElement("div");
+        status.style.fontSize = "9px";
+        status.style.color = "#4ade80";
+        status.style.fontWeight = "bold";
+        status.style.textTransform = "uppercase";
+        status.style.letterSpacing = "0.5px";
+        status.textContent = "✓ Открыта";
+        
+        header.appendChild(title);
+        header.appendChild(status);
+        
+        item.appendChild(header);
+        
+        // Описание бонуса
+        if (collection.bonus) {
+            const bonusText = document.createElement("div");
+            bonusText.className = "opened-collection-bonus";
+            bonusText.textContent = describeCollectionBonus(collection.bonus);
+            item.appendChild(bonusText);
+        }
+        
+        container.appendChild(item);
+    });
+}
+
