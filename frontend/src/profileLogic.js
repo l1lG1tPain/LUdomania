@@ -675,3 +675,79 @@ export function renderOpenedCollections(openedCollectionIds = [], allCollections
     });
 }
 
+
+/**
+ * Renders active bonuses on the farm screen
+ * @param {Array<string>} openedCollectionIds - open collection IDs
+ * @param {Object} allCollections - all collections
+ */
+export function renderActiveBonuses(openedCollectionIds = [], allCollections = {}) {
+    const container = document.getElementById("activeBonusesContainer");
+    const list = document.getElementById("activeBonusesList");
+    
+    if (!container || !list) return;
+    
+    if (!openedCollectionIds || openedCollectionIds.length === 0) {
+        container.style.display = "none";
+        return;
+    }
+    
+    const bonuses = applyCollectionBonuses(openedCollectionIds, allCollections);
+    const items = [];
+    
+    // Click multiplier
+    if (bonuses.clickMultiplier > 1) {
+        items.push({
+            icon: "✖️",
+            name: "Множитель клика",
+            value: `×${bonuses.clickMultiplier.toFixed(1)}`
+        });
+    }
+    
+    // Global multiplier
+    if (bonuses.globalMultiplier > 1) {
+        items.push({
+            icon: "🌍",
+            name: "Глобальный множитель",
+            value: `×${bonuses.globalMultiplier.toFixed(1)}`
+        });
+    }
+    
+    // Sell bonus
+    if (bonuses.sellBonus > 0) {
+        items.push({
+            icon: "💰",
+            name: "Бонус продажи",
+            value: `+${bonuses.sellBonus.toFixed(0)}%`
+        });
+    }
+    
+    // Upgrade discount
+    if (bonuses.upgradeDiscount > 0) {
+        items.push({
+            icon: "⚙️",
+            name: "Скидка на улучшения",
+            value: `−${bonuses.upgradeDiscount.toFixed(0)}%`
+        });
+    }
+    
+    // Passive income
+    if (bonuses.passiveIncome > 0) {
+        items.push({
+            icon: "💸",
+            name: "Пассивный доход",
+            value: `+${bonuses.passiveIncome.toFixed(0)} LM`
+        });
+    }
+    
+    // Render items
+    list.innerHTML = items.map(item => `
+        <div class="bonus-item">
+            <span class="bonus-icon">${item.icon}</span>
+            <span class="bonus-name">${item.name}</span>
+            <span class="bonus-value">${item.value}</span>
+        </div>
+    `).join("");
+    
+    container.style.display = items.length > 0 ? "block" : "none";
+}

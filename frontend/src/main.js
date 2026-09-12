@@ -1127,6 +1127,7 @@ function renderInventory(items) {
     totalCollectionValue = totalValue;
 
     renderOpenedCollections(openedCollections, COLLECTIONS);
+    displayActiveBonuses(openedCollections);
     updateProfileCollectionValue(totalValue, totalCount);
     renderStatsFromState();
     renderCollectionsFromInventory(items);
@@ -1302,6 +1303,7 @@ function subscribeToUser(userUid) {
         // Отрисовываем открытые коллекции
         renderOpenedCollections(openedCollections, COLLECTIONS);
 
+        displayActiveBonuses(openedCollections);
         initProfileLeaderboards(uid, {
             name:
                 data.firstName ||
@@ -1529,7 +1531,7 @@ function getPrizeWeight(prizeId) {
 
     return 1;
 }
-}
+
 
 function getMachinePrizeChances(machine) {
     if (!machine || !Array.isArray(machine.prizePool)) return [];
@@ -3020,3 +3022,45 @@ window.gamesFunctions = {
 };
 
 renderMachines();
+
+// Display active bonuses on farm screen
+function displayActiveBonuses(openedCollections) {
+    const container = document.getElementById("activeBonusesContainer");
+    const list = document.getElementById("activeBonusesList");
+    
+    if (!container || !list) return;
+    
+    if (!openedCollections || openedCollections.length === 0) {
+        container.style.display = "none";
+        return;
+    }
+    
+    const bonuses = applyCollectionBonuses(openedCollections, COLLECTIONS);
+    const items = [];
+    
+    if (bonuses.clickMultiplier > 1) {
+        items.push({ icon: "✖️", name: "Множитель клика", value: `×${bonuses.clickMultiplier.toFixed(1)}` });
+    }
+    if (bonuses.globalMultiplier > 1) {
+        items.push({ icon: "🌍", name: "Глобальный множитель", value: `×${bonuses.globalMultiplier.toFixed(1)}` });
+    }
+    if (bonuses.sellBonus > 0) {
+        items.push({ icon: "💰", name: "Бонус продажи", value: `+${bonuses.sellBonus.toFixed(0)}%` });
+    }
+    if (bonuses.upgradeDiscount > 0) {
+        items.push({ icon: "⚙️", name: "Скидка на улучшения", value: `−${bonuses.upgradeDiscount.toFixed(0)}%` });
+    }
+    if (bonuses.passiveIncome > 0) {
+        items.push({ icon: "💸", name: "Пассивный доход", value: `+${bonuses.passiveIncome.toFixed(0)} LM` });
+    }
+    
+    list.innerHTML = items.map(item => `
+        <div class="bonus-item">
+            <span class="bonus-icon">${item.icon}</span>
+            <span class="bonus-name">${item.name}</span>
+            <span class="bonus-value">${item.value}</span>
+        </div>
+    `).join("");
+    
+    container.style.display = items.length > 0 ? "block" : "none";
+}

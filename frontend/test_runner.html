@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ludomania Unit Tests</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: #0a0e27;
+            color: #e0e0e0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #0f1335;
+            border: 3px solid #7c3aed;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+        }
+        h1 {
+            color: #a78bfa;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(167, 139, 250, 0.5);
+        }
+        .test-output {
+            background: #0a0e27;
+            border: 2px solid #4c1d95;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            font-size: 12px;
+            max-height: 600px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .passed { color: #4ade80; }
+        .failed { color: #f87171; }
+        .info { color: #93c5fd; }
+        .section { color: #fbbf24; font-weight: bold; }
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(74, 222, 128, 0.1);
+            border-left: 4px solid #4ade80;
+        }
+        .summary.fail {
+            background: rgba(248, 113, 113, 0.1);
+            border-left-color: #f87171;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Ludomania Unit Tests</h1>
+        <div class="test-output" id="output"></div>
+        <div id="summary"></div>
+    </div>
+
+    <script type="module">
+        import {
+            checkAndUnlockCollections,
+            applyCollectionBonuses,
+            calculateTotalClickPower,
+            calculateTotalWinAmount,
+        } from "./src/profileLogic.js";
+
+        import { PRIZES, COLLECTIONS, RARITY_META, MACHINES } from "./src/gameConfig.js";
+
+        const output = document.getElementById("output");
+        const summary = document.getElementById("summary");
+        let log = "";
+        let testsPassed = 0;
+        let testsFailed = 0;
+
+        function log_line(text, className = "") {
+            log += text + "\n";
+            const line = document.createElement("div");
+            if (className) line.className = className;
+            line.textContent = text;
+            output.appendChild(line);
+        }
+
+        function assert(condition, message) {
+            if (!condition) {
+                testsFailed++;
+                log_line(`❌ FAILED: ${message}`, "failed");
+            } else {
+                testsPassed++;
+                log_line(`✅ PASSED: ${message}`, "passed");
+            }
+        }
+
+        function testGroup(name) {
+            log_line(`\n${'='.repeat(60)}`, "section");
+            log_line(`🧪 ${name}`, "section");
+            log_line('='.repeat(60), "section");
+        }
+
+        // ======================== TESTS ========================
+
+        // Test 1: Collection Unlock Logic
+        testGroup("Collection Unlock Logic");
+
+        {
+            const result = checkAndUnlockCollections({}, COLLECTIONS);
+            assert(Array.isArray(result), "Should return an array");
+            assert(result.length === 0, "Empty inventory should unlock no collections");
+        }
+
+        {
+            const partial = { "nft_shark_001": 1, "nft_shark_002": 1 };
+            const result = checkAndUnlockCollections(partial, COLLECTIONS);
+            assert(result.length === 0, "Partial shark pack should not unlock collection");
+        }
+
+        {
+            const complete = {};
+            const sharkPack = COLLECTIONS.nft_shark_pack;
+            if (sharkPack && sharkPack.requiredPrizeIds) {
+                sharkPack.requiredPrizeIds.forEach(id => { complete[id] = 1; });
+                const result = checkAndUnlockCollections(complete, COLLECTIONS);
+                assert(result.includes("nft_shark_pack"), "Complete shark pack should unlock");
+            }
+        }
+
+        // Test 2: Bonus Application
+        testGroup("Bonus Application");
+
+        {
+            const bonuses = applyCollectionBonuses([], COLLECTIONS);
+            assert(bonuses.clickMultiplier === 1, "No collections = 1x click");
+            assert(bonuses.globalMultiplier === 1, "No collections = 1x global");
+        }
+
+        // Test 3: Click Power Calculation
+        testGroup("Click Power Calculation");
+
+        {
+            const power = calculateTotalClickPower(10, [], COLLECTIONS);
+            assert(power === 10, "No bonuses = base power");
+        }
+
+        // Find a collection with clickMultiplier bonus
+        const clickMultiplierCollection = Object.entries(COLLECTIONS).find(
+            ([id, col]) => col.bonus && col.bonus.type === "clickMultiplier"
+        );
+
+        if (clickMultiplierCollection) {
+            const [collId, coll] = clickMultiplierCollection;
+            const power = calculateTotalClickPower(10, [collId], COLLECTIONS);
+            const expectedPower = 10 * coll.bonus.value;
+            assert(power === expectedPower, `Collection with clickMultiplier should increase power (${collId})`);
+        } else {
+            log_line("⚠️ SKIPPED: No collection with clickMultiplier found", "info");
+        }
+
+        // Test 4: Win Amount Calculation
+        testGroup("Win Amount Calculation");
+
+        {
+            const win = calculateTotalWinAmount(100, [], COLLECTIONS);
+            assert(win === 100, "No bonuses = base amount");
+        }
+
+        // Test with shark pack (globalMultiplier 1.4)
+        const sharkPack = COLLECTIONS.nft_shark_pack;
+        if (sharkPack && sharkPack.bonus && sharkPack.bonus.type === "globalMultiplier") {
+            const bonuses = applyCollectionBonuses(["nft_shark_pack"], COLLECTIONS);
+            const win = calculateTotalWinAmount(100, ["nft_shark_pack"], COLLECTIONS);
+            const expected = Math.round(100 * bonuses.globalMultiplier);
+            assert(win === expected, `Shark pack globalMultiplier x${bonuses.globalMultiplier}`);
+        }
+
+        // Test 5: Weight Logic
+        testGroup("Prize Weight Logic");
+
+        {
+            const commonPrize = Object.values(PRIZES).find(p => p.rarity === "common");
+            if (commonPrize) {
+                const rarityMeta = RARITY_META.common;
+                assert(rarityMeta && rarityMeta.weight > 0, "Common has positive weight");
+            }
+        }
+
+        {
+            const mythical = RARITY_META.mythical;
+            const common = RARITY_META.common;
+            assert(mythical.weight < common.weight, "Mythical weight < Common");
+        }
+
+        // Test 6: Edge Cases
+        testGroup("Edge Cases");
+
+        {
+            const result = checkAndUnlockCollections({}, null);
+            assert(Array.isArray(result), "Handles null gracefully");
+        }
+
+        {
+            const zero = { "nft_shark_001": 0 };
+            const result = checkAndUnlockCollections(zero, COLLECTIONS);
+            assert(result.length === 0, "Zero count doesn't unlock");
+        }
+
+        // Summary
+        log_line(`\n${'='.repeat(60)}`, "section");
+        log_line("📊 TEST SUMMARY", "section");
+        log_line('='.repeat(60), "section");
+        log_line(`✅ Passed: ${testsPassed}`);
+        log_line(`❌ Failed: ${testsFailed}`);
+        log_line(`📈 Total:  ${testsPassed + testsFailed}`);
+        log_line(`⚡ Success Rate: ${((testsPassed / (testsPassed + testsFailed)) * 100).toFixed(1)}%`);
+
+        if (testsFailed === 0) {
+            log_line("\n🎉 ALL TESTS PASSED! 🎉", "passed");
+            summary.innerHTML = `
+                <div class="summary">
+                    <strong>✅ All Tests Passed!</strong><br>
+                    Passed: ${testsPassed} | Failed: ${testsFailed}
+                </div>
+            `;
+        } else {
+            log_line(`\n⚠️  ${testsFailed} test(s) failed`, "failed");
+            summary.innerHTML = `
+                <div class="summary fail">
+                    <strong>❌ Tests Failed</strong><br>
+                    Passed: ${testsPassed} | Failed: ${testsFailed}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
