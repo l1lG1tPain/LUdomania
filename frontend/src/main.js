@@ -553,6 +553,91 @@ if (profileAvatarEl) {
 if (profileNameEl) {
     profileNameEl.addEventListener("click", openProfilePage);
 }
+
+const shopBannerEl = document.getElementById("shopBanner");
+if (shopBannerEl) {
+    shopBannerEl.addEventListener("click", () => {
+        setActivePage("pageShop");
+    });
+}
+
+// Обработчики для модальных окон
+const leaguesOverlayEl = document.getElementById("leaguesOverlay");
+const levelsOverlayEl = document.getElementById("levelsOverlay");
+const leaguesCloseBtnEl = document.getElementById("leaguesCloseBtn");
+const levelsCloseBtnEl = document.getElementById("levelsCloseBtn");
+
+function openLeaguesModal() {
+    if (leaguesOverlayEl) leaguesOverlayEl.classList.remove("hidden");
+}
+
+function closeLeaguesModal() {
+    if (leaguesOverlayEl) leaguesOverlayEl.classList.add("hidden");
+}
+
+function openLevelsModal() {
+    if (levelsOverlayEl) levelsOverlayEl.classList.remove("hidden");
+}
+
+function closeLevelsModal() {
+    if (levelsOverlayEl) levelsOverlayEl.classList.add("hidden");
+}
+
+// Клик по бейджу уровня открывает Levels modal
+profileLvlBadgeEls.forEach(badge => {
+    badge.style.cursor = "pointer";
+    badge.addEventListener("click", openLevelsModal);
+});
+
+// Клик по бейджу лиги открывает Leagues modal
+const profileLeagueBadge = document.getElementById("profilePageLeague");
+if (profileLeagueBadge) {
+    profileLeagueBadge.style.cursor = "pointer";
+    profileLeagueBadge.addEventListener("click", openLeaguesModal);
+}
+
+// Кнопки закрытия
+if (leaguesCloseBtnEl) {
+    leaguesCloseBtnEl.addEventListener("click", closeLeaguesModal);
+}
+if (levelsCloseBtnEl) {
+    levelsCloseBtnEl.addEventListener("click", closeLevelsModal);
+}
+
+// Клик на фон закрывает модаль
+if (leaguesOverlayEl) {
+    leaguesOverlayEl.addEventListener("click", (e) => {
+        if (e.target === leaguesOverlayEl) closeLeaguesModal();
+    });
+}
+if (levelsOverlayEl) {
+    levelsOverlayEl.addEventListener("click", (e) => {
+        if (e.target === levelsOverlayEl) closeLevelsModal();
+    });
+}
+
+// Обработчики для кнопок покупки в магазине
+const shopClickBuyBtn = document.getElementById("shopClickBuyBtn");
+const shopSlotsBuyBtn = document.getElementById("shopSlotsBuyBtn");
+const shopLuckBuyBtn = document.getElementById("shopLuckBuyBtn");
+
+if (shopClickBuyBtn) {
+    shopClickBuyBtn.addEventListener("click", () => {
+        handleUpgrade();
+    });
+}
+
+if (shopSlotsBuyBtn) {
+    shopSlotsBuyBtn.addEventListener("click", () => {
+        showToast("Покупка слотов пока не реализована в этой версии");
+    });
+}
+
+if (shopLuckBuyBtn) {
+    shopLuckBuyBtn.addEventListener("click", () => {
+        showToast("Покупка удачи пока не реализована в этой версии");
+    });
+}
 if (profileIdEl) {
     profileIdEl.addEventListener("click", openProfilePage);
 }
