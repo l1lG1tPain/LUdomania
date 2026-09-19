@@ -12,6 +12,9 @@
     "vite": "^7.2.4"
   },
   "dependencies": {
-    "firebase": "^12.6.0"
+    "approve": "^0.0.12",
+    "firebase": "^12.6.0",
+    "npx": "^10.2.2",
+    "scripts": "^0.1.0"
   }
 }

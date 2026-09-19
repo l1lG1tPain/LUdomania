@@ -50,96 +50,152 @@
 
     <main class="pages">
 
-        <!-- ФАРМ -->
+        <!-- ФАРМ (MECHANICS.md раздел 6) -->
         <section id="pageFarm" class="page active">
 
-            <!-- Характеристика игрока -->
-            <div class="farm-stats">
-                <div class="stat-row">
-                    <span>Баланс:</span>
-                    <span id="balance" class="value">0</span>
-                    <span class="unit">LM</span>
+            <!-- Три плашки сверху: сила клика, кликов всего, лига -->
+            <div class="farm-top-stats">
+                <div class="farm-stat-card">
+                    <div class="farm-stat-label">⚡ Сила клика</div>
+                    <div class="farm-stat-value" id="farmClickPower">1</div>
                 </div>
-
-                <div class="stat-row">
-                    <span>Сила клика:</span>
-                    <span id="clickPower" class="value">1</span>
+                <div class="farm-stat-card">
+                    <div class="farm-stat-label">🖱️ Всего кликов</div>
+                    <div class="farm-stat-value" id="farmTotalClicks">0</div>
                 </div>
-
-                <div class="stat-row">
-                    <span>Всего кликов:</span>
-                    <span id="totalClicks" class="value">0</span>
+                <div class="farm-stat-card">
+                    <div class="farm-stat-label">🏆 Лига</div>
+                    <div class="farm-stat-value" id="farmLeague">Дерево</div>
                 </div>
-
-                <div class="stat-row">
-                    <span>Уровень:</span>
-                    <span id="playerLevel" class="value">0</span>
-                </div>
-
-                <div class="level-progress-container">
-                    <div id="levelProgressBar" class="level-progress-bar"></div>
-                </div>
-                <!-- динамически обновляемый текст про остаток кликов -->
-                <div id="levelHint" class="level-hint">Осталось: 0 кликов</div>
             </div>
 
-            <!-- Большая кнопка клика → потом будет монета -->
+            <!-- Прогресс уровня - полоса с градиентом -->
+            <div class="level-progress-container">
+                <div class="level-progress-label">
+                    <span>Уровень <span id="playerLevel" class="value">0</span></span>
+                    <span id="levelHint" class="level-hint">Осталось: 0 кликов</span>
+                </div>
+                <div id="levelProgressBar" class="level-progress-bar"></div>
+            </div>
+
+            <!-- Активные бонусы коллекций (опционально) -->
+            <div id="activeBonusesContainer" class="active-bonuses-section" style="display: none;">
+                <h3 class="bonuses-title">⭐ Активные бонусы</h3>
+                <div id="activeBonusesList" class="bonuses-list"></div>
+            </div>
+
+            <!-- ЦЕНТР: Монета 276px с тенью и свечением (MECHANICS.md: lmBob 3s в покое, lmPop .28s на тап) -->
             <div id="bigClickArea" class="big-click-area">
+                <div class="coin-glow"></div>
                 <img id="bigClick" class="big-click" src="src/assets/LudoMoney.png" alt="LudoMoney" />
             </div>
 
-            <!-- Кнопка улучшения -->
-            <button id="upgradeBtn" class="btn secondary">
-                Улучшить клик (стоимость: <span id="upgradeCost">10</span> LM)
-            </button>
+            <!-- Под монетой: "+N LM ЗА ТАП" -->
+            <div class="click-info" id="clickInfoText">
+                +<span id="clickPowerDisplay">1</span> LM ЗА ТАП
+            </div>
+
+            <!-- Сюда JS будет добавлять плавающие +N текст (lmFloat анимация) -->
+            <div id="floatingTextsContainer" class="floating-texts-container"></div>
+
+            <!-- ВНИЗУ: Баннер магазина (прижат к навбару) -->
+            <div class="shop-banner" id="shopBanner">
+                <div class="shop-banner-text">
+                    <div class="shop-banner-title">🛍️ Магазин</div>
+                    <div class="shop-banner-desc">Клик · Слоты · Удача</div>
+                </div>
+                <div class="shop-banner-stats">
+                    <div class="shop-stat">
+                        <div class="shop-stat-label">Клик</div>
+                        <div class="shop-stat-value" id="shopClickCost">10</div>
+                    </div>
+                    <div class="shop-stat">
+                        <div class="shop-stat-label">Слоты</div>
+                        <div class="shop-stat-value" id="shopSlotsInfo">60/60</div>
+                    </div>
+                    <div class="shop-stat">
+                        <div class="shop-stat-label">Удача</div>
+                        <div class="shop-stat-value" id="shopLuckInfo">0%</div>
+                    </div>
+                </div>
+                <span class="shop-banner-chevron">›</span>
+            </div>
         </section>
 
-        <!-- АВТОМАТЫ -->
+        <!-- ИГРЫ (MECHANICS.md разделы 8 & 9) -->
         <section id="pageMiniGames" class="page">
             <h2 class="section-title">🎲 Мини-игры</h2>
 
-            <!-- Новые игры -->
+            <!-- Три мини-игры: Монетка, Мины, Кости (MECHANICS.md 9) -->
             <div class="mini-games-grid">
                 <div class="mini-game-card" id="openCoinflip">
                     <div class="mini-game-icon">🪙</div>
                     <div class="mini-game-name">Монетка</div>
-                    <div class="mini-game-desc">Орёл или решка — х2</div>
+                    <div class="mini-game-desc">Орёл/решка — х2</div>
+                    <div class="mini-game-bet">Ставка: 50/100/500 LM</div>
                 </div>
                 <div class="mini-game-card" id="openMines">
                     <div class="mini-game-icon">💣</div>
                     <div class="mini-game-name">Мины</div>
-                    <div class="mini-game-desc">Открывай клетки, не взорвись</div>
+                    <div class="mini-game-desc">5×5, 3 мины</div>
+                    <div class="mini-game-bet">Ставка: 50/100/500 LM</div>
                 </div>
                 <div class="mini-game-card" id="openDice">
                     <div class="mini-game-icon">🎲</div>
                     <div class="mini-game-name">Кости</div>
-                    <div class="mini-game-desc">Угадай число — до х6</div>
+                    <div class="mini-game-desc">1–6, до х6</div>
+                    <div class="mini-game-bet">Ставка: 50/100/500 LM</div>
                 </div>
             </div>
 
-            <h2 class="section-title" style="margin-top:20px">🎰 Автоматы</h2>
-            <div id="machines" class="machine-grid"></div>
+            <!-- АВТОМАТЫ (MECHANICS.md 8): горизонтальный скролл по группам -->
+            <h2 class="section-title">🎰 Автоматы</h2>
+            <div id="machines" class="machines-container"></div>
         </section>
 
-        <!-- ИНВЕНТАРЬ -->
+        <!-- ИНВЕНТАРЬ (MECHANICS.md раздел 10) -->
         <section id="pageInventory" class="page">
-            <!-- ИНВЕНТАРЬ -->
             <h2 class="section-title">👛 Инвентарь</h2>
 
-            <!-- табы Все / Коллекции -->
+            <!-- табы: Все · Коллекции -->
             <div class="inventory-tabs">
                 <button id="inventoryTabAll" class="inventory-tab active">Все</button>
                 <button id="inventoryTabCollections" class="inventory-tab">Коллекции</button>
             </div>
 
-            <!-- режим: Все предметы -->
-            <div id="inventoryAll" class="inventory-view">
-                <div id="inventory"></div>
+            <!-- режим: Все предметы (MECHANICS.md 10 - "Все · N") -->
+            <div id="inventoryAll" class="inventory-view active">
+                <!-- Шапка вкладки: слоты, полоса заполнения, "свободно N", ссылка в магазин -->
+                <div class="inventory-slot-info">
+                    <div class="slot-header">
+                        <div class="slot-counter">
+                            <span id="inventorySlotsUsed">0</span> / <span id="inventorySlotsTotal">60</span>
+                        </div>
+                    </div>
+                    <div class="slot-free-link">
+                        +<span id="inventorySlotsAvailable">60</span> в магазине ›
+                    </div>
+                </div>
+
+                <!-- Полоса заполнения слотов -->
+                <div class="slot-progress">
+                    <div id="slotProgressFill" class="slot-progress-fill"></div>
+                </div>
+
+                <!-- Стоимость коллекции -->
+                <div class="inventory-cost-row">
+                    <span class="cost-label">Стоимость</span>
+                    <span class="cost-value" id="inventoryTotalValue">0</span>
+                    <span class="cost-unit">LM</span>
+                </div>
+
+                <!-- Сетка 3 колонки: арт, ×N, название, цена (MECHANICS.md 10) -->
+                <div id="inventory" class="inventory-grid"></div>
             </div>
 
-            <!-- режим: Коллекции -->
+            <!-- режим: Коллекции (MECHANICS.md 10 - "Коллекции") -->
             <div id="inventoryCollections" class="inventory-view hidden">
-                <!-- сюда JS будет рендерить коллекции -->
+                <div id="collectionsContainer" class="collections-container"></div>
             </div>
         </section>
 
@@ -275,13 +331,6 @@
             </div>
             <div id="profileGlobalWinrateHint" class="profile-hint">
                 Глобальный винрейт: 0%
-
-            <!-- Открытые коллекции и их бонусы -->
-            <h3 class="profile-subtitle">🎯 Открытые коллекции</h3>
-            <div id="profileOpenedCollectionsContainer" class="profile-opened-collections">
-                <!-- Будет заполнено JS -->
-            </div>
-
             </div>
             <h3 class="profile-subtitle">🏆 Рейтинг игроков</h3>
             <div id="profileLeaderboard" class="profile-leaderboard">
@@ -311,6 +360,90 @@
 
         </section>
 
+        <!-- МАГАЗИН УЛУЧШЕНИЙ (MECHANICS.md раздел 7) -->
+        <section id="pageShop" class="page">
+            <h2 class="section-title">🛍️ Магазин улучшений</h2>
+
+            <div class="shop-upgrades">
+                <!-- 1. Сила клика -->
+                <div class="shop-card">
+                    <div class="shop-card-icon">⚡</div>
+                    <div class="shop-card-content">
+                        <div class="shop-card-name">Сила клика</div>
+                        <div class="shop-card-desc">
+                            +2 LM за тап
+                            <br />
+                            <span class="shop-current-value">Текущая: <span id="shopClickPowerCurrent">1</span> LM</span>
+                        </div>
+
+                        <!-- Шкала пипсов (pip scale) -->
+                        <div class="shop-pip-scale">
+                            <div id="shopClickPips" class="pip-container"></div>
+                        </div>
+
+                        <!-- Уровень → Уровень+1 -->
+                        <div class="shop-level-info">
+                            Ур. <span id="shopClickLevelFrom">0</span> → <span id="shopClickLevelTo">1</span>
+                        </div>
+                    </div>
+                    <button id="shopClickBuyBtn" class="btn primary shop-buy-btn">
+                        <span id="shopClickPrice">100</span> LM
+                    </button>
+                </div>
+
+                <!-- 2. Слоты инвентаря -->
+                <div class="shop-card">
+                    <div class="shop-card-icon">👛</div>
+                    <div class="shop-card-content">
+                        <div class="shop-card-name">Слоты инвентаря</div>
+                        <div class="shop-card-desc">
+                            +10 слотов
+                            <br />
+                            <span class="shop-current-value">Текущие: <span id="shopSlotsCurrent">60</span> / <span id="shopSlotsMax">60</span></span>
+                        </div>
+
+                        <!-- Шкала пипсов -->
+                        <div class="shop-pip-scale">
+                            <div id="shopSlotsPips" class="pip-container"></div>
+                        </div>
+
+                        <!-- Уровень → Уровень+1 -->
+                        <div class="shop-level-info">
+                            Ур. <span id="shopSlotsLevelFrom">0</span> → <span id="shopSlotsLevelTo">1</span>
+                        </div>
+                    </div>
+                    <button id="shopSlotsBuyBtn" class="btn primary shop-buy-btn">
+                        <span id="shopSlotsPrice">1500</span> LM
+                    </button>
+                </div>
+
+                <!-- 3. Удача -->
+                <div class="shop-card">
+                    <div class="shop-card-icon">🍀</div>
+                    <div class="shop-card-content">
+                        <div class="shop-card-name">Удача</div>
+                        <div class="shop-card-desc">
+                            +0.15% за покупку
+                            <br />
+                            <span class="shop-current-value">Текущая: <span id="shopLuckCurrent">0</span>%</span>
+                        </div>
+
+                        <!-- Шкала пипсов -->
+                        <div class="shop-pip-scale">
+                            <div id="shopLuckPips" class="pip-container"></div>
+                        </div>
+
+                        <!-- Уровень → Уровень+1 -->
+                        <div class="shop-level-info">
+                            Ур. <span id="shopLuckLevelFrom">0</span> → <span id="shopLuckLevelTo">1</span>
+                        </div>
+                    </div>
+                    <button id="shopLuckBuyBtn" class="btn primary shop-buy-btn">
+                        <span id="shopLuckPrice">9800</span> LM
+                    </button>
+                </div>
+            </div>
+        </section>
 
     </main>
 
@@ -442,6 +575,16 @@
             <span class="nav-icon">👛</span>
             <span class="nav-label">Инвентарь</span>
         </div>
+
+        <div class="nav-item" data-target="pageShop">
+            <span class="nav-icon">🛍️</span>
+            <span class="nav-label">Магазин</span>
+        </div>
+
+        <div class="nav-item" data-target="pageProfile">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">Профиль</span>
+        </div>
     </nav>
 
     <!-- ===== МОНЕТКА ===== -->
@@ -501,6 +644,45 @@
         </div>
     </div>
 
+    <!-- =============================== -->
+    <!-- 🏆 ЛИГИ (открывается из профиля) -->
+    <!-- =============================== -->
+    <div id="leaguesOverlay" class="modal-overlay hidden">
+        <div class="modal-container">
+            <button id="leaguesCloseBtn" class="modal-close">✕</button>
+            <h2 class="modal-title">🏆 Лиги</h2>
+
+            <!-- Текущая лига с прогрессом -->
+            <div id="currentLeagueCard" class="current-league-card">
+                <div class="league-emoji" id="leagueEmojiTop">🌳</div>
+                <div class="league-name" id="leagueNameTop">Дерево</div>
+                <div class="league-progress-label">Прогресс до следующей лиги:</div>
+                <div class="league-progress-bar">
+                    <div id="leagueProgressFill" class="league-progress-fill"></div>
+                </div>
+                <div id="leagueProgressPercent" class="league-progress-percent">0%</div>
+            </div>
+
+            <!-- Список всех лиг -->
+            <div id="leaguesList" class="leagues-list">
+                <!-- Заполняется из JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================== -->
+    <!-- 📈 УРОВНИ (открывается из LVL бейджа) -->
+    <!-- =============================== -->
+    <div id="levelsOverlay" class="modal-overlay hidden">
+        <div class="modal-container">
+            <button id="levelsCloseBtn" class="modal-close">✕</button>
+            <h2 class="modal-title">📈 Уровни</h2>
+
+            <div id="levelsList" class="levels-list">
+                <!-- Заполняется из JS: уровни 0-20 с информацией -->
+            </div>
+        </div>
+    </div>
 
 </div>
 

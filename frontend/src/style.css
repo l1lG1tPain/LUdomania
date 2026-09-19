@@ -1,25 +1,31 @@
-/* ======== PIXEL-ART LUDOMANIA STYLE GUIDE ======== */
-/* Retro Gaming Aesthetic + Glassmorphism + Cyberpunk Colors */
+/* ======== LUDOMANIA DESIGN SYSTEM ======== */
+/* Based on MECHANICS.md v1.0 */
 
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 :root {
-    /* Color Palette */
-    --dark-bg: #050508;
-    --light-text: #f4f1fa;
-    --accent-purple: #a855f7;      /* Main accent */
-    --accent-deep: #9333ea;        /* Ludomania color */
-    --accent-light: #c084fc;
-    --muted-text: #7d7694;
-    --border-color: #2b2040;
-    --card-bg: #0c0a12;
-    --glass-overlay: rgba(12, 10, 18, 0.9);
-    --shadow-dark: #000000;
-    --shadow-accent: #4a1d8a;
-    --mythical-color: #e91e63;      /* Bright pink for MYTHICAL rarity */
-    --mythical-dark: #b8014f;       /* Darker pink shadow */
-    --mythical-light: #ff6b9d;      /* Lighter pink glow */
-    --mythical-glow: rgba(233, 30, 99, 0.4);  /* Pink glow for animations */
+    /* === COLOR TOKENS (MECHANICS.md 1.1) === */
+    /* Primary colors */
+    --bg: #050508;                  /* Application background, pixel-block shadows */
+    --surface: #0c0a12;             /* Cards, header, navbar */
+    --surface-2: #140f22;           /* Nested tiles, pockets, slots */
+    --border: #2b2040;              /* Default borders (3px) */
+    --primary: #9333ea;             /* Buttons, active tabs, accent border */
+    --primary-deep: #4a1d8a;        /* Pixel shadow for buttons and text */
+    --primary-light: #c084fc;       /* Values, icons, active navbar item */
+    --gold: #ffd52e;                /* LM, sums, winnings */
+    --text: #f4f1fa;                /* Main text */
+    --muted: #7d7694;               /* Captions (caps) */
+    --muted-2: #5c5474;             /* Tertiary text */
+    --success: #00ff66;             /* Mint green for success, online dot */
+    --danger: #ff3333;              /* Red for mines, sell all, errors */
+    
+    /* Rarity colors (MECHANICS.md 1.1 - Редкости) */
+    --rarity-common: #b0bec5;       /* Light gray */
+    --rarity-rare: #64b5f6;         /* Sky blue */
+    --rarity-epic: #ba68c8;         /* Purple */
+    --rarity-legendary: #ffca28;    /* Gold */
+    --rarity-mythical: #e91e63;     /* Bright pink */
 }
 
 * {
@@ -33,12 +39,12 @@
 html, body {
     margin: 0;
     padding: 0;
-    background: var(--dark-bg);
-    color: var(--light-text);
+    background: var(--bg);
+    color: var(--text);
     font-family: 'JetBrains Mono', monospace;
     font-size: 14px;
     overflow-x: hidden;
-    line-height: 1.8;
+    line-height: 1.4;
 }
 
 img {
@@ -47,1401 +53,1431 @@ img {
     max-width: 100%;
 }
 
+/* === TYPOGRAPHY (MECHANICS.md 1.2) === */
+
+/* Press Start 2P headings */
 h1, h2, h3, h4, h5, h6 {
     font-family: 'Press Start 2P', monospace;
     letter-spacing: 1px;
-    text-shadow: 5px 5px 0 var(--shadow-accent);
-    line-height: 1.35;
+    text-shadow: 3px 3px 0 var(--primary-deep);
+    line-height: 1.2;
     text-transform: uppercase;
+    margin: 0;
+    color: var(--text);
 }
 
-h1 { font-size: clamp(26px, 4.4vw, 52px); }
-h2 { font-size: clamp(18px, 2.4vw, 28px); }
-h3 { font-size: 16px; }
+h1 { font-size: 26px; }
+h2 { font-size: 19px; }
+h3 { font-size: 14px; }
+h4 { font-size: 11px; }
+h5 { font-size: 8px; }
+h6 { font-size: 7px; }
 
-#app {
-    padding: 0 8px 80px;
-    max-width: 480px;
-    margin: 0 auto;
-}
-
-/* ======== HEADER ======== */
-
-.app-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 16px;
-    margin-top: 8px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 8px 8px 0 var(--shadow-dark);
-}
-
-.app-header:hover {
-    border-color: var(--accent-deep);
-    transform: translate(-2px, -2px);
-    box-shadow: 10px 10px 0 var(--shadow-dark);
-}
-
-.profile-left {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-}
-
-.profile-avatar {
-    position: relative;
-    width: 48px;
-    height: 48px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    overflow: hidden;
-}
-
-.profile-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.online-dot {
-    width: 12px;
-    height: 12px;
-    background: #00ff00;
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    border: 3px solid var(--dark-bg);
-}
-
-.hidden {
-    display: none !important;
-}
-
-.profile-name {
-    font-family: 'Press Start 2P', monospace;
-    font-weight: 700;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.profile-id {
-    font-size: 10px;
-    color: var(--muted-text);
+/* JetBrains Mono for captions (uppercase, letter-spacing) */
+.caps {
+    font-family: 'JetBrains Mono', monospace;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    font-size: 8px;
+    color: var(--muted);
 }
 
-.profile-right {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    text-align: right;
-}
-
-.header-balance {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 14px;
-}
-
-.header-balance span {
-    color: #ffd52e;
-    text-shadow: 3px 3px 0 rgba(255, 213, 46, 0.3);
-}
-
-.header-balance img {
-    height: 24px;
-    width: auto;
-    border: 2px solid var(--border-color);
-}
-
-.header-level {
-    display: inline-block;
-    padding: 6px 12px;
-    background: var(--accent-deep);
-    border: 3px solid var(--dark-bg);
-    color: var(--light-text);
+/* Gold values throughout the UI */
+.value {
+    color: var(--gold);
     font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    box-shadow: 4px 4px 0 var(--shadow-accent);
 }
 
-/* ======== AUTH ======== */
+/* === ANIMATIONS (MECHANICS.md 2) === */
 
-.auth-block {
-    /* margin: 16px 0; */
-    padding: 20px;
+@keyframes lmBlink {
+    /* резкое мигание (steps(1,end)) для лампочек, точек */
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
 }
 
-/* ======== PAGES ======== */
-
-.page {
-    display: none;
-    padding: 16px 0;
-    animation: fadeIn 0.3s ease-in-out;
+@keyframes lmBob {
+    /* покачивание ±5px по Y: 2.2–3s ease-in-out */
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
 }
 
-.page.active {
-    display: block;
-}
-
-
-/* ======== ANIMATIONS ======== */
-
-@keyframes slideInToast {
-    from {
-        opacity: 0;
-        transform: translateX(120px) translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0) translateY(0);
-    }
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 0.7;
-    }
-}
-
-@keyframes scaleIn {
-    from {
-        opacity: 0;
-        transform: scale(0);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-@keyframes floatBubble {
+@keyframes lmPop {
+    /* появление из 0.4 в 1.08: .25–.32s, cubic-bezier(.34,1.56,.64,1) */
     0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) translateY(0);
+        opacity: 0;
+        transform: scale(0.4);
     }
     100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) translateY(-80px);
+        opacity: 1;
+        transform: scale(1.08);
     }
 }
 
-@keyframes pulse {
-    0%, 100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.05);
-    }
-}
-
-@keyframes floatDamage {
+@keyframes lmFloat {
+    /* всплывающее +N: вверх на 160% с затуханием, 1.2s ease-out */
     0% {
         opacity: 1;
         transform: translateY(0);
     }
     100% {
         opacity: 0;
-        transform: translateY(-60px);
+        transform: translateY(-160%);
     }
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+@keyframes lmShake {
+    /* дрожание корпуса на 4 направления, .3s steps(2,end) */
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-2px, 2px); }
+    50% { transform: translate(2px, -2px); }
+    75% { transform: translate(-2px, -2px); }
+    100% { transform: translate(0, 0); }
 }
 
-/* ======== FARM STATS ======== */
-
-.farm-stats {
-    margin: 16px 0;
-    padding: 16px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 8px 8px 0 var(--shadow-dark);
+@keyframes lmConf {
+    /* конфетти: разлёт по --dx/--dy + 540° поворот, 1–2s ease-in */
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx, 0), var(--dy, 0)) rotate(540deg);
+    }
 }
 
-.farm-stats:hover {
-    border-color: var(--accent-deep);
-    transform: translate(-2px, -2px);
-    box-shadow: 10px 10px 0 var(--shadow-dark);
+@keyframes lmSlide {
+    /* выезд снизу на 14px, .28s cubic-bezier(.34,1.5,.64,1) */
+    0% {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
+@keyframes lmScan {
+    /* горизонтальная полоса бликом сверху вниз, 4s linear infinite */
+    0% {
+        top: -100%;
+    }
+    100% {
+        top: 100%;
+    }
+}
+
+@keyframes lmSpinCoin {
+    /* rotateY 0 → 1800°, .9s cubic-bezier(.2,.7,.3,1) */
+    0% {
+        transform: rotateY(0deg);
+    }
+    100% {
+        transform: rotateY(1800deg);
+    }
+}
+
+@keyframes lmGlow {
+    /* пульсация фиолетового свечения, 2.4s ease-in-out infinite */
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(147, 51, 234, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(147, 51, 234, 0.8);
+    }
+}
+
+/* === FORMS AND DEPTH (MECHANICS.md 1.3–1.4) === */
+/* Pixel-art without border-radius: border-radius: 0 */
+/* Solid shadow without blur */
+
+/* Card shadow: 5px 5px 0 #000 */
+.card {
+    border-radius: 0;
+    border: 3px solid var(--border);
+    box-shadow: 5px 5px 0 #000;
+    background: var(--surface);
+    padding: 12px;
+}
+
+/* Button shadow: 6px 6px 0 var(--primary-deep) */
+button {
+    border-radius: 0;
+    border: 3px solid var(--primary);
+    box-shadow: 6px 6px 0 var(--primary-deep);
+    background: var(--primary);
+    color: var(--text);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Active/pressed state: translate into shadow (press-button effect) */
+button:active {
+    transform: translate(4px, 4px);
+    box-shadow: 2px 2px 0 var(--primary-deep);
+}
+
+button:hover {
+    border-color: var(--primary-light);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Small elements shadow: 3px 3px 0 #000 */
+.small-element {
+    border-radius: 0;
+    box-shadow: 3px 3px 0 #000;
+}
+
+/* === APPLICATION LAYOUT === */
+
+#app {
+    padding: 0 8px 80px;
+    max-width: 390px;
+    margin: 0 auto;
+}
+
+/* === HEADER (MECHANICS.md 15) === */
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    margin: 8px 0 0 0;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    box-shadow: 5px 5px 0 #000;
+    gap: 12px;
+}
+
+.profile-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex: 1;
+}
+
+.profile-avatar {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 0;
+    border: 3px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: 3px 3px 0 #000;
+}
+
+.online-dot {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    box-shadow: 0 0 4px var(--success);
+}
+
+.online-dot.hidden {
+    display: none;
+}
+
+.profile-text {
+    flex: 1;
+}
+
+.profile-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--text);
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.profile-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 2px 0 0 0;
+}
+
+.profile-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.header-balance {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 4px 8px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.header-balance span {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--gold);
+}
+
+.header-balance img {
+    width: 14px;
+    height: 14px;
+}
+
+.header-level {
+    background: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 0;
+    padding: 4px 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--text);
+    box-shadow: 2px 2px 0 var(--primary-deep);
+    text-transform: uppercase;
+}
+
+/* === PAGES ======= */
+
+.pages {
+    position: relative;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+/* === FARM SCREEN (MECHANICS.md 6) === */
+
+/* Top three stat cards */
+.farm-top-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0 16px 0;
+}
+
+.farm-stat-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px 6px;
+    text-align: center;
+    box-shadow: 3px 3px 0 #000;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.farm-stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.farm-stat-value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    text-shadow: 1px 1px 0 var(--primary-deep);
+}
+
+/* Old stat-row kept for backward compatibility */
 .stat-row {
     display: flex;
     justify-content: space-between;
-    padding: 8px 0;
-    font-size: 12px;
+    align-items: center;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 2px solid var(--border-color);
-}
-
-.stat-row:last-child {
-    border-bottom: none;
 }
 
 .stat-row .value {
-    font-weight: 700;
-    color: var(--accent-light);
+    color: var(--gold);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
 }
 
 .stat-row .unit {
-    color: var(--muted-text);
-    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
+    margin-left: 4px;
 }
-
-/* ======== LEVEL PROGRESS ======== */
 
 .level-progress-container {
-    margin-top: 12px;
-    height: 12px;
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
-    overflow: hidden;
+    margin: 12px 0 16px 0;
 }
 
-.level-progress-bar {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent-deep), var(--accent-purple), var(--accent-light));
-    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.2);
-    transition: width 0.2s ease-out;
-}
-
-.level-hint {
-    margin-top: 8px;
-    font-size: 11px;
-    color: var(--muted-text);
+.level-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
     text-transform: uppercase;
+    margin-bottom: 6px;
     letter-spacing: 0.5px;
 }
 
-/* ======== BIG CLICK AREA ======== */
+.level-progress-label .value {
+    color: var(--gold);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+}
+
+.level-progress-bar {
+    height: 12px;
+    background: linear-gradient(90deg, #9333ea, #a855f7, #c084fc);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    width: 100%;
+    transition: width 0.25s ease-out;
+    position: relative;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.25), 3px 3px 0 #000;
+    overflow: hidden;
+}
+
+.level-progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+}
+
+.level-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
 
 .big-click-area {
     display: flex;
     justify-content: center;
-    margin: 24px auto;
-    padding: 0;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    aspect-ratio: 1;
-    max-width: 350px;
     align-items: center;
+    min-height: 320px;
+    flex: 1;
+    position: relative;
+    margin: 16px 0;
 }
 
-.big-click-area:hover {
-    border-color: var(--accent-deep);
-    transform: translate(-4px, -4px);
-    box-shadow: 16px 16px 0 var(--shadow-dark);
+/* Coin glow effect (radial purple glow around coin) */
+.coin-glow {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(147, 51, 234, 0.3) 0%, rgba(147, 51, 234, 0) 70%);
+    animation: lmGlow 2.4s ease-in-out infinite;
+    pointer-events: none;
 }
 
 .big-click {
-    width: 350px;
-    height: 350px;
+    width: 276px;
+    height: 276px;
+    filter: drop-shadow(6px 8px 0 #4a1d8a);
+    animation: lmBob 3s ease-in-out infinite;
     cursor: pointer;
-    transition: transform 0.05s ease-out;
-    filter: drop-shadow(4px 4px 0 var(--shadow-accent));
+    transition: none;
+    user-select: none;
+    position: relative;
+    z-index: 1;
 }
 
 .big-click:active {
-    transform: scale(0.95) translate(2px, 2px);
+    animation: lmPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
-@keyframes clickBounce {
-    0% { transform: scale(1); }
-    50% { transform: scale(0.88); }
-    100% { transform: scale(1); }
-}
-
-.big-click.bounce {
-    animation: clickBounce 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-/* ======== TOAST NOTIFICATIONS ======== */
-
-.toast-container {
+.floating-text {
     position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 9999;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: 300px;
-}
-
-.toast {
-    padding: 12px 16px;
-    border: 3px solid;
-    border-radius: 0;
     font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
-    text-transform: uppercase;
-    animation: slideInToast 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 4px 4px 0 var(--shadow-dark);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    text-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
-    font-weight: bold;
+    font-size: 14px;
+    color: var(--gold);
+    text-shadow: 2px 2px 0 var(--primary-deep);
+    pointer-events: none;
+    animation: lmFloat 1.2s ease-out forwards;
+    z-index: 50;
 }
 
-.toast.error {
-    background: rgba(255, 51, 51, 0.95);
-    border-color: #ff0000;
-    color: #ffffff;
-}
-
-.toast.success {
-    background: rgba(147, 51, 234, 0.95);
-    border-color: var(--accent-light);
-    color: #ffffff;
-}
-
-.toast.info {
-    background: rgba(100, 100, 100, 0.95);
-    border-color: #aaa;
-    color: #f4f1fa;
-}
-
-/* ======== LEVEL UP ANIMATION ======== */
-
-.level-up-overlay {
+.floating-texts-container {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+    z-index: 40;
+}
+
+.click-info {
+    text-align: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    text-shadow: 2px 2px 0 var(--primary-deep);
+    margin: 12px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* === SHOP BANNER (MECHANICS.md 6 - внизу фарма) === */
+
+.shop-banner {
+    margin-top: 16px;
+    margin-bottom: 0;
+    background: var(--surface);
+    border: 3px solid var(--primary);
+    border-radius: 0;
+    padding: 12px;
+    box-shadow: 5px 5px 0 #000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: none;
+}
+
+.shop-banner:active {
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 #000;
+    border-color: var(--primary-light);
+}
+
+.shop-banner-text {
+    flex: 1;
+}
+
+.shop-banner-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--text);
+    text-shadow: 1px 1px 0 var(--primary-deep);
+    text-transform: uppercase;
+    margin: 0 0 3px 0;
+}
+
+.shop-banner-desc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.shop-banner-stats {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+}
+
+.shop-stat {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 4px 6px;
+    text-align: center;
+    box-shadow: 2px 2px 0 #000;
+    flex: 1;
+}
+
+.shop-stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.shop-stat-value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--gold);
+    margin-top: 2px;
+}
+
+.shop-banner-chevron {
+    font-size: 20px;
+    color: var(--primary-light);
+    font-weight: bold;
+}
+
+.shop-banner-icon {
+    font-size: 20px;
+}
+
+/* === TOASTS (MECHANICS.md 3.1) === */
+
+.toast {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 82px;
+    z-index: 95;
+    display: none;
+    border-radius: 0;
+    border: 3px solid var(--border);
+    background: var(--surface);
+    padding: 12px;
+    box-shadow: 5px 5px 0 #000;
+    animation: lmSlide 0.28s cubic-bezier(0.34, 1.5, 0.64, 1);
+    display: flex;
+    gap: 12px;
+}
+
+.toast.active {
+    display: flex;
+}
+
+.toast-icon-slot {
+    width: 46px;
+    height: 46px;
+    border-radius: 0;
+    border: 2px solid var(--border);
+    background: var(--surface-2);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 9998;
-    animation: fadeIn 0.3s ease-out;
+    font-size: 20px;
+    flex-shrink: 0;
+    box-shadow: 2px 2px 0 #000;
 }
 
-.level-up-box {
+.toast-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+}
+
+.toast-value {
     font-family: 'Press Start 2P', monospace;
-    font-size: 48px;
-    color: var(--accent-light);
-    text-shadow: 2px 2px 0 var(--shadow-dark), 0 0 20px var(--accent-deep);
-    animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 0 30px var(--accent-deep);
+    font-size: 11px;
+    color: var(--gold);
+    text-transform: uppercase;
 }
 
-/* ======== CLICK BUBBLE ======== */
+.toast-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
 
-.click-bubble {
+.toast-emoji {
+    font-size: 20px;
+    align-self: center;
+}
+
+/* Toast types */
+.toast.success {
+    border-color: var(--rarity-rare);
+}
+
+.toast.error {
+    border-color: var(--danger);
+    animation: lmShake 0.3s steps(2, end);
+}
+
+.toast.info {
+    border-color: var(--primary);
+}
+
+.toast.lock {
+    border-color: var(--muted);
+}
+
+/* === MODALS - RESULT (MECHANICS.md 3.2) === */
+
+.modal-overlay {
     position: fixed;
-    pointer-events: none;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--accent-light);
-    text-shadow: 2px 2px 0 var(--shadow-dark), 0 0 8px var(--accent-purple);
-    animation: floatBubble 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    z-index: 9999;
-    transform: translate(-50%, -50%);
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(5, 5, 8, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
 }
 
-/* ======== BUTTONS ======== */
+.modal-overlay.active {
+    display: flex;
+}
 
-.btn {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 12px 20px;
-    border: 3px solid;
-    cursor: pointer;
-    transition: all 0.05s ease-out;
-    display: inline-block;
+.modal-card {
+    background: var(--surface);
+    border-radius: 0;
+    border: 3px solid var(--border);
+    padding: 24px;
+    max-width: 300px;
     text-align: center;
-    white-space: nowrap;
-    user-select: none;
+    box-shadow: 8px 8px 0 #000;
+    animation: lmPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.btn.primary {
-    background: var(--accent-deep);
-    color: var(--light-text);
-    border-color: var(--dark-bg);
-    box-shadow: 6px 6px 0 var(--shadow-accent);
+.modal-card.win {
+    border-color: var(--gold);
 }
 
-.btn.primary:hover {
-    background: var(--accent-purple);
-    box-shadow: 3px 3px 0 var(--shadow-accent);
-    transform: translate(3px, 3px);
+.modal-card.lose {
+    border-color: var(--border);
 }
 
-.btn.primary:active {
-    box-shadow: 1px 1px 0 var(--shadow-accent);
-    transform: translate(5px, 5px);
+.modal-art {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 16px;
+    font-size: 48px;
+    animation: lmBob 2.2s ease-in-out infinite;
 }
 
-.btn.secondary {
+.modal-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    color: var(--text);
+    text-transform: uppercase;
+    text-shadow: 3px 3px 0 var(--primary-deep);
+    margin: 0 0 8px 0;
+}
+
+.modal-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 16px 0;
+    line-height: 1.4;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.modal-buttons button {
+    flex: 1;
+}
+
+/* === NAVBAR (MECHANICS.md 15) === */
+
+.navbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: 390px;
+    margin: 0 auto;
+    height: 60px;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    border-bottom: none;
+    box-shadow: 0 -5px 0 #000;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 4px solid var(--primary);
+    z-index: 90;
+}
+
+.navbar-item {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    border: none;
     background: transparent;
-    color: var(--light-text);
-    border-color: var(--border-color);
-    box-shadow: 6px 6px 0 var(--shadow-dark);
-}
-
-.btn.secondary:hover {
-    border-color: var(--accent-deep);
-    box-shadow: 3px 3px 0 var(--shadow-dark);
-    transform: translate(3px, 3px);
-}
-
-.btn.secondary:active {
-    box-shadow: 1px 1px 0 var(--shadow-dark);
-    transform: translate(5px, 5px);
-}
-
-.btn.success {
-    background: #00aa00;
-    color: var(--light-text);
-    border-color: var(--dark-bg);
-    box-shadow: 6px 6px 0 #005500;
-}
-
-.btn.danger {
-    background: #ff3333;
-    color: var(--light-text);
-    border-color: var(--dark-bg);
-    box-shadow: 6px 6px 0 #880000;
-}
-
-.btn.tertiary {
-    background: var(--card-bg);
-    color: var(--light-text);
-    border-color: var(--border-color);
-    box-shadow: 4px 4px 0 var(--shadow-dark);
-    padding: 8px 12px;
-}
-
-.btn.small {
-    padding: 6px 10px;
-    font-size: 9px;
-}
-
-/* ======== MINI GAMES ======== */
-
-.section-title {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 16px;
-    margin: 24px 0 16px 0;
+    box-shadow: none;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    text-shadow: 4px 4px 0 var(--shadow-accent);
-}
-
-.mini-games-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-}
-
-.mini-game-card {
-    padding: 16px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 8px 8px 0 var(--shadow-dark);
-    cursor: pointer;
-    transition: all 0.05s ease-out;
-    text-align: center;
-}
-
-.mini-game-card:hover {
-    border-color: var(--accent-deep);
-    transform: translate(-2px, -2px);
-    box-shadow: 10px 10px 0 var(--shadow-dark);
-}
-
-.mini-game-card:active {
-    transform: translate(2px, 2px);
-    box-shadow: 6px 6px 0 var(--shadow-dark);
-}
-
-.mini-game-icon {
-    font-size: 32px;
-    margin-bottom: 8px;
-    filter: drop-shadow(2px 2px 0 var(--shadow-accent));
-}
-
-.mini-game-name {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--light-text);
-    margin-bottom: 4px;
-}
-
-.mini-game-desc {
-    font-size: 9px;
-    color: var(--muted-text);
-    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
     letter-spacing: 0.5px;
 }
 
-/* ======== MACHINES GRID ======== */
-
-.machine-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-
+.navbar-item:active {
+    transform: none;
 }
 
-.machine-card {
-    padding: 12px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 8px 8px 0 var(--shadow-dark);
-    cursor: pointer;
-    transition: all 0.05s ease-out;
-    text-align: center;
-    /* max-width: 150px; */
-    padding: 12px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 8px 8px 0 var(--shadow-dark);
-    cursor: pointer;
-    transition: all 0.05s ease-out;
-    text-align: center;
+.navbar-item.active {
+    color: var(--primary-light);
 }
 
-.machine-card:hover {
-    border-color: var(--accent-deep);
-    transform: translate(-2px, -2px);
-    box-shadow: 10px 10px 0 var(--shadow-dark);
+.navbar-icon {
+    font-size: 20px;
 }
 
-.machine-image {
-    width: 100%;
-    margin-bottom: 8px;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.machine-level-block {
-        display: block;
-    width: 100%;
-    margin-bottom: 22px;
-}
-
-/* ======== INVENTORY ======== */
+/* === INVENTORY (MECHANICS.md 10) === */
 
 .inventory-tabs {
     display: flex;
-    gap: 12px;
-    margin-bottom: 16px;
-    border-bottom: 3px solid var(--border-color);
-    padding-bottom: 8px;
+    gap: 8px;
+    margin: 16px 0;
 }
 
 .inventory-tab {
-    padding: 6px 12px;
-    background: transparent;
-    border: 2px solid var(--border-color);
-    color: var(--light-text);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    transition: all 0.05s ease-out;
+    flex: 1;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    color: var(--muted);
+    padding: 8px;
+    font-size: 9px;
+    box-shadow: 2px 2px 0 #000;
 }
 
 .inventory-tab.active {
-    background: var(--accent-deep);
-    border-color: var(--accent-deep);
-    color: var(--light-text);
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--text);
 }
 
-.inventory-tab:hover {
-    border-color: var(--accent-deep);
+.inventory-tab:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #000;
 }
 
-#inventory {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-    gap: 12px;
+/* Inventory slot info section (MECHANICS.md 10: "занято / всего", полоса, "свободно N") */
+.inventory-slot-info {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 3px 3px 0 #000;
 }
 
-.inventory-item {
-    padding: 8px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 4px 4px 0 var(--shadow-dark);
+.slot-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.slot-counter {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--gold);
+}
+
+.slot-free-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--primary-light);
+    text-decoration: underline;
     cursor: pointer;
-    transition: all 0.05s ease-out;
-    text-align: center;
-}
-
-.inventory-item:hover {
-    border-color: var(--accent-deep);
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--shadow-dark);
-}
-
-.inventory-item-emoji {
-    font-size: 28px;
-    margin-bottom: 4px;
-    filter: drop-shadow(2px 2px 0 var(--shadow-accent));
-}
-
-.inventory-item-count {
-    font-size: 10px;
-    color: var(--accent-light);
-    font-weight: 700;
     text-transform: uppercase;
 }
 
+.slot-free-link:active {
+    opacity: 0.8;
+}
 
-/* ======== NEW INVENTORY GRID STYLES ======== */
+/* Slot progress bar */
+.slot-progress {
+    width: 100%;
+    height: 8px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: 2px 2px 0 #000;
+    margin-bottom: 8px;
+}
+
+.slot-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #9333ea, #c084fc);
+    width: 0%;
+    transition: width 0.3s ease-out;
+}
+
+/* Inventory total value */
+.inventory-cost-row {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 6px 10px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 2px 2px 0 #000;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+}
+
+.cost-label {
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.cost-value {
+    color: var(--gold);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+}
+
+.cost-unit {
+    color: var(--muted);
+    margin-left: 2px;
+    text-transform: uppercase;
+}
+
+/* 3-column inventory grid (MECHANICS.md 10) */
 .inventory-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    gap: 8px;
     margin-top: 12px;
 }
 
-.inv-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 12px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 4px 4px 0 var(--shadow-dark);
+/* Inventory card with rarity border (MECHANICS.md 10: "рамка карточки — цвет редкости") */
+.inventory-card {
+    border-radius: 0;
+    border: 2px solid var(--rarity-common);  /* Default common */
+    background: var(--surface-2);
+    padding: 6px;
+    text-align: center;
+    box-shadow: 3px 3px 0 #000;
     cursor: pointer;
-    transition: all 0.05s ease-out;
-}
-
-.inv-card:hover {
-    border-color: var(--accent-deep);
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--shadow-dark);
-}
-
-.inv-emoji {
-    font-size: 40px;
-    line-height: 40px;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 8px;
-    filter: drop-shadow(2px 2px 0 var(--shadow-accent));
-}
-
-.inv-info {
-    text-align: center;
-    width: 100%;
-}
-
-.inv-name {
-    font-size: 11px;
-    color: var(--light-text);
-    font-weight: 600;
-    margin-bottom: 4px;
-}
-
-.inv-meta {
-    font-size: 10px;
-    color: var(--accent-light);
-    font-weight: 700;
-    margin-bottom: 4px;
-}
-
-.inv-value {
-    color: var(--accent-light);
-}
-
-.inv-progress {
-    font-size: 9px;
-    color: var(--muted-text);
-}
-
-.inv-progress-bar {
-    width: 100%;
-    height: 4px;
-    background: var(--border-color);
-    border: 1px solid var(--accent-light);
-    margin-bottom: 2px;
-    overflow: hidden;
-}
-
-.inv-progress-fill {
-    height: 100%;
-    background: var(--accent-light);
-}
-
-.inv-progress-text {
-    font-size: 8px;
-    color: var(--muted-text);
-}
-
-/* Mobile: 1 column */
-@media (max-width: 480px) {
-    .inventory-grid {
-        grid-template-columns: 1fr;
-    }
-}
-/* ======== INVENTORY MODAL ======== */
-
-/* ======== COLLECTIONS ======== */
-.collections-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 12px;
-}
-
-.collection-card {
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 4px 4px 0 var(--shadow-dark);
-    padding: 12px;
-    transition: all 0.05s ease-out;
-}
-
-.collection-card:hover {
-    border-color: var(--accent-deep);
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 var(--shadow-dark);
-}
-
-.collection-card--locked {
-    opacity: 0.7;
-}
-
-.collection-card-header {
-    display: grid;
-    grid-template-columns: 40px 1fr auto;
-    gap: 12px;
-    align-items: center;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--border-color);
-}
-
-.collection-emoji {
-    font-size: 32px;
-    text-align: center;
-}
-
-.collection-main {
+    transition: none;
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
 
-.collection-name {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--light-text);
+/* Rarity-based border colors */
+.inventory-card[data-rarity="common"] {
+    border-color: var(--rarity-common);
+}
+
+.inventory-card[data-rarity="rare"] {
+    border-color: var(--rarity-rare);
+}
+
+.inventory-card[data-rarity="epic"] {
+    border-color: var(--rarity-epic);
+}
+
+.inventory-card[data-rarity="legendary"] {
+    border-color: var(--rarity-legendary);
+}
+
+.inventory-card[data-rarity="mythical"] {
+    border-color: var(--rarity-mythical);
+}
+
+.inventory-card:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
+}
+
+.inventory-card:hover {
+    border-width: 3px;
+}
+
+.inventory-card-icon {
+    font-size: 28px;
+    line-height: 1;
+}
+
+/* Badge: ×N quantity badge in top-right corner */
+.inventory-card-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: var(--text);
+    box-shadow: 2px 2px 0 #000;
 }
 
-.collection-bonus {
-    font-size: 9px;
-    color: var(--accent-light);
+.inventory-card-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
 }
 
-.collection-progress {
-    font-size: 10px;
-    color: var(--accent-light);
-    font-weight: 700;
-    text-align: right;
+.inventory-card-value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--gold);
 }
 
-.collection-prizes {
+/* === MACHINES/GAMES (MECHANICS.md 8) === */
+
+.machines-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.machine-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.machine-group {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
 }
 
-.collection-prize {
+.machine-group-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0 var(--primary-deep);
+    margin: 0;
+    padding-left: 4px;
+}
+
+/* Horizontal scroll for machine groups (MECHANICS.md 8.1: "горизонтальный скролл со snap") */
+.machine-scroll {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+.machine-scroll::-webkit-scrollbar {
+    height: 4px;
+}
+
+.machine-scroll::-webkit-scrollbar-track {
+    background: var(--surface-2);
+}
+
+.machine-scroll::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 0;
+}
+
+.machine-card {
+    flex: 0 0 110px;
+    border-radius: 0;
+    border: 2px solid var(--border);
+    background: var(--surface-2);
     padding: 8px;
-    background: rgba(147, 51, 234, 0.05);
-    border: 2px solid var(--border-color);
+    text-align: center;
+    box-shadow: 3px 3px 0 #000;
     cursor: pointer;
-    transition: all 0.05s ease-out;
-}
-
-.collection-prize:hover {
-    border-color: var(--accent-deep);
-    background: rgba(147, 51, 234, 0.15);
-}
-
-.collection-prize--missing {
-    opacity: 0.5;
-    filter: grayscale(100%);
-}
-
-.collection-prize-icon {
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 4px;
-    font-size: 28px;
-}
-
-.collection-prize-icon img {
-    max-width: 36px;
-    max-height: 36px;
-    object-fit: contain;
-}
-
-/* Mobile */
-@media (max-width: 480px) {
-    .collection-prizes {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-.inventory-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 9500;
-    background: rgba(5, 5, 8, 0.95);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-}
-
-.inventory-modal.hidden {
-    display: none !important;
-}
-
-.inventory-modal-dialog {
-    width: 100%;
-    max-width: 400px;
-    background: var(--card-bg);
-    border: 4px solid var(--accent-deep);
-    box-shadow: 16px 16px 0 var(--shadow-dark);
-    padding: 24px;
+    transition: none;
+    scroll-snap-align: center;
     position: relative;
-}
-
-.inventory-modal-close {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 32px;
-    height: 32px;
-    background: var(--accent-deep);
-    border: 3px solid var(--dark-bg);
-    color: var(--light-text);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 16px;
-    cursor: pointer;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 4px 4px 0 var(--shadow-accent);
-}
-
-.inventory-modal-close:hover {
-    background: var(--accent-light);
-}
-
-.inventory-modal-body {
-    display: flex;
-    gap: 16px;
-}
-
-.inventory-modal-emoji {
-    font-size: 64px;
-    filter: drop-shadow(4px 4px 0 var(--shadow-accent));
-}
-
-.inventory-modal-main {
-    flex: 1;
-}
-
-.inventory-modal-name {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
-    text-shadow: 3px 3px 0 var(--shadow-accent);
-}
-
-.inventory-modal-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 0;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 2px solid var(--border-color);
-}
-
-.inventory-modal-rarity {
-    color: var(--accent-light);
-    font-weight: 700;
-}
-
-.inventory-modal-value {
-    color: #ffd52e;
-    font-weight: 700;
-}
-
-.inventory-modal-progress {
-    margin: 12px 0;
-}
-
-.inv-progress {
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-.inv-progress-bar {
-    height: 16px;
-    background: var(--border-color);
-    border: 2px solid var(--border-color);
-    overflow: hidden;
+.machine-card:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
 }
 
-.inv-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent-deep), var(--accent-purple));
-}
-
-.inv-progress-text {
-    font-size: 9px;
-    color: var(--muted-text);
-    text-transform: uppercase;
-}
-
-.inventory-modal-sell-title {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-top: 12px;
-    margin-bottom: 8px;
-    text-shadow: 2px 2px 0 var(--shadow-accent);
-}
-
-.inventory-modal-sell-buttons {
-    display: flex;
-    gap: 8px;
-}
-
-/* ======== PROFILE PAGE ======== */
-
-.profile-page-main-card {
-    padding: 20px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 8px 8px 0 var(--shadow-dark);
-    margin-bottom: 20px;
-}
-
-.profile-page-header {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 20px;
-    padding-bottom: 20px;
-    border-bottom: 3px solid var(--border-color);
-}
-
-.profile-avatar-big {
-    width: 80px;
-    height: 80px;
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
+.machine-preview {
+    width: 104px;
+    height: 104px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    margin: 0 auto 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 40px;
-    flex-shrink: 0;
-    filter: drop-shadow(4px 4px 0 var(--shadow-accent));
+    box-shadow: 2px 2px 0 #000;
 }
 
-.profile-page-header-text {
-    flex: 1;
-}
-
-.profile-name-big {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 16px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 4px;
-    text-shadow: 3px 3px 0 var(--shadow-accent);
-}
-
-.profile-header-badges {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-    flex-wrap: wrap;
-}
-
-.profile-lvl-badge {
-    display: inline-block;
-    padding: 6px 10px;
-    background: var(--accent-deep);
-    border: 2px solid var(--dark-bg);
-    color: var(--light-text);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    box-shadow: 3px 3px 0 var(--shadow-accent);
-}
-
-.profile-league-chip {
-    display: inline-block;
-    padding: 6px 10px;
-    background: var(--card-bg);
-    border: 2px solid var(--border-color);
-    color: var(--accent-light);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    box-shadow: 3px 3px 0 var(--shadow-dark);
-}
-
-.profile-league-progress {
-    margin-bottom: 20px;
-}
-
-.profile-league-progress-bar {
-    height: 16px;
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
-    overflow: hidden;
-    margin-bottom: 8px;
-}
-
-.profile-league-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent-deep), var(--accent-purple));
-    transition: width 0.3s ease-out;
-}
-
-.profile-league-progress-text {
-    font-size: 10px;
-    color: var(--muted-text);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.profile-rating-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-}
-
-.profile-rating-card {
-    padding: 16px;
-    background: rgba(168, 85, 247, 0.05);
-    border: 3px solid var(--border-color);
-    box-shadow: 6px 6px 0 var(--shadow-dark);
-}
-
-.rating-label {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--muted-text);
-    margin-bottom: 8px;
-    text-shadow: 2px 2px 0 rgba(74, 29, 138, 0.3);
-}
-
-.rating-main {
-    display: flex;
-    align-items: baseline;
-    gap: 4px;
-    margin-bottom: 8px;
-}
-
-.rating-main-big {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 20px;
-    font-weight: 700;
-    color: var(--accent-light);
-    text-shadow: 3px 3px 0 var(--shadow-accent);
-}
-
-.rating-unit {
-    color: var(--muted-text);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.rating-sub {
-    font-size: 9px;
-    color: var(--muted-text);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 4px;
-}
-
-.rating-chip {
-    display: inline-block;
-    padding: 4px 8px;
-    background: var(--card-bg);
-    border: 2px solid var(--border-color);
-    color: var(--accent-light);
+.machine-chance {
+    position: absolute;
+    top: 4px;
+    left: 4px;
     font-family: 'Press Start 2P', monospace;
     font-size: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 4px;
+    background: var(--primary);
+    border: 2px solid var(--primary);
+    color: var(--text);
+    padding: 2px 4px;
 }
 
-.profile-subtitle {
+.machine-price {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
     font-family: 'Press Start 2P', monospace;
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin: 24px 0 16px 0;
-    text-shadow: 3px 3px 0 var(--shadow-accent);
+    font-size: 8px;
+    color: var(--gold);
 }
 
-.profile-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.profile-stat-card {
-    padding: 12px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 4px 4px 0 var(--shadow-dark);
-}
-
-.profile-stat-card .label {
-    font-size: 9px;
-    color: var(--muted-text);
+.machine-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--text);
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    margin-bottom: 6px;
+    line-height: 1.2;
+    margin-bottom: 4px;
 }
 
-.profile-stat-card .value {
+.machine-games {
     font-family: 'Press Start 2P', monospace;
-    font-size: 14px;
-    color: var(--accent-light);
-    text-shadow: 2px 2px 0 var(--shadow-accent);
+    font-size: 7px;
+    color: var(--muted);
 }
 
-.profile-hint {
-    font-size: 9px;
-    color: var(--muted-text);
-    background: rgba(147, 51, 234, 0.05);
-    border: 2px solid var(--border-color);
-    padding: 8px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    line-height: 1.4;
-    margin: 16px 0;
-}
+/* === MINI-GAMES (MECHANICS.md 9) === */
 
-/* ======== OPENED COLLECTIONS ======== */
-
-.profile-opened-collections {
+.mini-games-grid {
     display: grid;
-    gap: 16px;
-    margin-bottom: 24px;
-}
-
-.opened-collection-item {
-    padding: 12px;
-    background: var(--card-bg);
-    border: 3px solid var(--border-color);
-    box-shadow: 4px 4px 0 var(--shadow-dark);
-}
-
-.opened-collection-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
+    margin: 16px 0 24px 0;
 }
 
-.opened-collection-title {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 12px;
-    color: var(--accent-light);
-    text-shadow: 2px 2px 0 var(--shadow-accent);
+.mini-game-card {
+    border-radius: 0;
+    border: 3px solid var(--primary);
+    background: var(--surface);
+    padding: 12px 8px;
+    text-align: center;
+    box-shadow: 3px 3px 0 #000;
+    cursor: pointer;
+    transition: none;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 6px;
 }
 
-.opened-collection-emoji {
-    font-size: 16px;
+.mini-game-card:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
+    border-color: var(--primary-light);
 }
 
-.opened-collection-bonus {
-    font-size: 10px;
-    color: #4ade80;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-top: 8px;
-    padding: 8px;
-    background: rgba(74, 222, 128, 0.1);
-    border-left: 3px solid #4ade80;
-    line-height: 1.4;
+.mini-game-icon {
+    font-size: 32px;
+    line-height: 1;
 }
 
-.opened-collections-empty {
-    text-align: center;
-    padding: 24px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 2px dashed var(--border-color);
-    color: var(--muted-text);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-
-/* ======== LEADERBOARD ======== */
-
-.profile-leaderboard-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-}
-
-.leaderboard-tab {
-    padding: 6px 10px;
-    background: transparent;
-    border: 2px solid var(--border-color);
-    color: var(--light-text);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    transition: all 0.05s ease-out;
-}
-
-.leaderboard-tab.active {
-    background: var(--accent-deep);
-    border-color: var(--accent-deep);
-}
-
-.leaderboard-tab:hover {
-    border-color: var(--accent-deep);
-}
-
-.profile-leaderboard-header {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: 12px;
-    padding: 8px;
-    background: var(--border-color);
-    border: 2px solid var(--border-color);
+.mini-game-name {
     font-family: 'Press Start 2P', monospace;
     font-size: 8px;
+    color: var(--text);
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0 var(--primary-deep);
+    margin: 0;
+}
+
+.mini-game-desc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: var(--muted-text);
-    margin-bottom: 8px;
+    line-height: 1.2;
 }
 
-.profile-leaderboard-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+.mini-game-bet {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
 }
 
-.leaderboard-row,
-.profile-leaderboard-row {
-    display: grid;
-    grid-template-columns: 2fr 1fr auto;
-    gap: 12px;
-    padding: 8px;
-    background: var(--card-bg);
-    border: 2px solid var(--border-color);
-    font-size: 11px;
-    align-items: center;
-    transition: all 0.05s ease-out;
-}
-
-.leaderboard-row:hover {
-    border-color: var(--accent-deep);
-    background: rgba(147, 51, 234, 0.1);
-}
-
-.pl-name {
-    color: var(--light-text);
-    font-weight: 600;
-}
-
-.pl-metric {
-    color: var(--accent-light);
-    font-weight: 700;
-}
-
-.pl-place {
-    text-align: center;
-    color: var(--muted-text);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
-}
-
-/* ======== GAME OVERLAYS ======== */
-
-.game-overlay {
+/* Mini-game modal */
+.mini-game-modal {
     position: fixed;
-    inset: 0;
-    z-index: 9500;
-    background: rgba(5, 5, 8, 0.95);
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(5, 5, 8, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.mini-game-modal.active {
+    display: flex;
+}
+
+.mini-game-board {
+    background: var(--surface);
+    border-radius: 0;
+    border: 3px solid var(--border);
+    padding: 24px;
+    max-width: 320px;
+    box-shadow: 8px 8px 0 #000;
+    animation: lmPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mini-game-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    background: var(--danger);
+    border: 2px solid var(--danger);
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* === BUTTONS ===*/
+
+.btn {
+    border-radius: 0;
+    border: 3px solid;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: none;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.btn:active {
+    transform: translate(3px, 3px);
+}
+
+.btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 6px 6px 0 var(--primary-deep);
+    color: var(--text);
+}
+
+.btn.primary:active {
+    box-shadow: 3px 3px 0 var(--primary-deep);
+}
+
+.btn.success {
+    background: var(--success);
+    border-color: var(--success);
+    box-shadow: 6px 6px 0 #006633;
+    color: #000;
+}
+
+.btn.danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    box-shadow: 6px 6px 0 #991111;
+    color: var(--text);
+}
+
+.btn.secondary {
+    background: var(--surface-2);
+    border-color: var(--border);
+    box-shadow: 5px 5px 0 #000;
+    color: var(--text);
+}
+
+.btn.tertiary {
+    background: var(--surface-2);
+    border-color: var(--border);
+    box-shadow: 3px 3px 0 #000;
+    color: var(--text);
+}
+
+.btn.small {
+    padding: 8px 12px;
+    font-size: 8px;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #3d2a5c;
+}
+
+/* === PROFILE (MECHANICS.md 13) === */
+
+.profile-section {
+    margin: 16px 0;
+}
+
+.profile-rank-card {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 0;
     padding: 16px;
+    box-shadow: 5px 5px 0 #000;
+    margin-bottom: 12px;
+}
+
+.rank-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.rank-value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--text);
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 var(--primary-deep);
+    margin-bottom: 4px;
+}
+
+.rank-badge {
+    display: inline-block;
+    background: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 0;
+    padding: 4px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* === RESPONSIVE ===*/
+
+@media (max-width: 480px) {
+    #app {
+        padding: 0 4px 80px;
+    }
+    
+    .navbar {
+        max-width: 100%;
+    }
+}
+
+/* === AUTH BLOCK ===*/
+
+.auth-block {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+}
+
+.auth-block .btn {
+    width: 100%;
+    max-width: 300px;
+}
+
+/* === HIDDEN CLASS === */
+
+.hidden {
+    display: none !important;
+}
+
+/* === SECTION TITLES === */
+
+.section-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    color: var(--text);
+    text-shadow: 3px 3px 0 var(--primary-deep);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 16px 0 12px 0;
+}
+
+/* === GAME OVERLAY (MODALS FOR MINI-GAMES) === */
+
+.game-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(5, 5, 8, 0.95);
+    display: none !important;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.game-overlay:not(.hidden) {
+    display: flex !important;
 }
 
 .game-overlay.hidden {
@@ -1449,24 +1485,24 @@ h3 { font-size: 16px; }
 }
 
 .game-modal {
-    width: 100%;
-    max-width: 400px;
-    background: var(--card-bg);
-    border: 4px solid var(--accent-deep);
-    box-shadow: 16px 16px 0 var(--shadow-dark);
-    padding: 24px;
+    background: var(--surface);
+    border-radius: 0;
+    border: 3px solid var(--border);
+    padding: 20px;
+    max-width: 300px;
+    width: 90%;
+    box-shadow: 8px 8px 0 #000;
+    animation: lmPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     position: relative;
-    max-height: 90vh;
-    overflow-y: auto;
 }
 
 .game-modal h2 {
     font-family: 'Press Start 2P', monospace;
-    font-size: 18px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-size: 12px;
+    color: var(--text);
+    text-shadow: 2px 2px 0 var(--primary-deep);
     margin: 0 0 16px 0;
-    text-shadow: 4px 4px 0 var(--shadow-accent);
+    text-transform: uppercase;
 }
 
 .modal-close {
@@ -1475,242 +1511,226 @@ h3 { font-size: 16px; }
     right: 8px;
     width: 32px;
     height: 32px;
-    background: var(--accent-deep);
-    border: 3px solid var(--dark-bg);
-    color: var(--light-text);
-    font-size: 20px;
+    background: var(--danger);
+    border: 2px solid var(--danger);
+    border-radius: 0;
+    color: var(--text);
+    font-size: 18px;
     cursor: pointer;
     padding: 0;
+    box-shadow: 2px 2px 0 #000;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 4px 4px 0 var(--shadow-accent);
 }
 
-.modal-close:hover {
-    background: var(--accent-light);
+.modal-close:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #000;
 }
+
+.machine-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    background: var(--danger);
+    border: 2px solid var(--danger);
+    border-radius: 0;
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 3px 3px 0 #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* === GAME CONTROLS === */
 
 .game-controls {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-bottom: 16px;
+    margin: 16px 0;
 }
 
-.bet-input {
-    padding: 8px 12px;
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
-    color: var(--light-text);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    text-transform: uppercase;
+.bet-input, .dice-adj {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px;
+    color: var(--text);
+    box-shadow: 2px 2px 0 #000;
 }
 
-.bet-input:focus {
-    border-color: var(--accent-deep);
-    background: rgba(147, 51, 234, 0.1);
+.bet-input::placeholder {
+    color: var(--muted);
 }
 
 .bet-input.small {
     width: 60px;
-    padding: 4px 6px;
-    font-size: 10px;
 }
 
-/* ===== COINFLIP ===== */
+/* === COINFLIP === */
 
 .coinflip-coin {
     font-size: 80px;
     text-align: center;
-    margin: 20px 0;
-    filter: drop-shadow(6px 6px 0 var(--shadow-accent));
-    animation: coinflip-spin 0.6s ease-in-out;
-}
-
-@keyframes coinflip-spin {
-    0% { transform: rotateY(0deg); }
-    50% { transform: rotateY(180deg); }
-    100% { transform: rotateY(360deg); }
+    margin: 16px 0;
+    animation: lmSpinCoin 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 .coinflip-sides {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 8px;
 }
 
 .side-btn {
-    padding: 12px;
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
-    color: var(--light-text);
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    color: var(--text);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    padding: 8px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.side-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #000;
+}
+
+.side-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.coinflip-result, .dice-result, .mines-result {
     font-family: 'Press Start 2P', monospace;
     font-size: 10px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.05s ease-out;
-}
-
-.side-btn:hover {
-    background: var(--accent-deep);
-    border-color: var(--accent-deep);
-    box-shadow: 4px 4px 0 var(--shadow-accent);
-}
-
-.coinflip-result {
-    margin-top: 16px;
-    padding: 12px;
-    background: rgba(147, 51, 234, 0.1);
-    border: 2px solid var(--accent-deep);
+    color: var(--gold);
     text-align: center;
-    font-size: 14px;
-    color: var(--accent-light);
-    text-transform: uppercase;
-    font-weight: 700;
+    margin: 12px 0;
+    padding: 8px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
 }
 
-/* ===== MINES ===== */
+/* === MINES === */
 
 .mines-info {
-    padding: 8px;
-    background: var(--border-color);
-    border: 2px solid var(--border-color);
-    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
     text-transform: uppercase;
-    color: var(--light-text);
-}
-
-.mines-info span {
-    color: var(--accent-light);
-    font-weight: 700;
+    text-align: center;
 }
 
 .mines-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
+    gap: 4px;
     margin: 16px 0;
 }
 
-.mine-cell {
+.mines-cell {
     aspect-ratio: 1;
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
-    cursor: pointer;
+    background: rgba(147, 51, 234, 0.2);
+    border: 2px solid var(--primary);
+    border-radius: 0;
+    font-size: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
-    transition: all 0.05s ease-out;
+    cursor: pointer;
+    box-shadow: 1px 1px 0 #000;
 }
 
-.mine-cell:hover:not(.revealed) {
-    background: var(--accent-deep);
-    border-color: var(--accent-deep);
+.mines-cell:active {
+    transform: translate(1px, 1px);
 }
 
-.mine-cell.revealed {
-    background: rgba(147, 51, 234, 0.2);
-    border-color: var(--accent-deep);
+.mines-cell.mine {
+    background: rgba(255, 51, 51, 0.25);
+    border-color: var(--danger);
+}
+
+.mines-cell.safe {
+    background: rgba(147, 51, 234, 0.22);
+}
+
+.mines-cell.revealed {
     cursor: default;
 }
 
-.mines-result {
-    margin-top: 16px;
-    padding: 12px;
-    background: rgba(147, 51, 234, 0.1);
-    border: 2px solid var(--accent-deep);
-    text-align: center;
-    font-size: 14px;
-    color: var(--accent-light);
-    text-transform: uppercase;
-    font-weight: 700;
-}
-
-/* ===== DICE ===== */
+/* === DICE === */
 
 .dice-display {
-    font-size: 100px;
+    font-size: 80px;
     text-align: center;
-    margin: 20px 0;
-    filter: drop-shadow(6px 6px 0 var(--shadow-accent));
+    margin: 16px 0;
 }
 
 .dice-guess-row {
     display: flex;
+    gap: 8px;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px;
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
+    justify-content: center;
 }
 
 .dice-adj {
-    width: 40px;
-    height: 40px;
-    background: var(--accent-deep);
-    border: 3px solid var(--dark-bg);
-    color: var(--light-text);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 20px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 3px 3px 0 var(--shadow-accent);
-}
-
-.dice-adj:hover {
-    background: var(--accent-light);
 }
 
 .dice-guess-label {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--text);
     text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--light-text);
 }
 
 .dice-payouts {
-    padding: 8px;
-    background: var(--card-bg);
-    border: 2px solid var(--border-color);
-    font-size: 10px;
-    text-transform: uppercase;
-    color: var(--muted-text);
-}
-
-.dice-payouts b {
-    color: var(--accent-light);
-    font-weight: 700;
-}
-
-.dice-result {
-    margin-top: 16px;
-    padding: 12px;
-    background: rgba(147, 51, 234, 0.1);
-    border: 2px solid var(--accent-deep);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
     text-align: center;
-    font-size: 14px;
-    color: var(--accent-light);
     text-transform: uppercase;
-    font-weight: 700;
 }
 
-/* ======== MACHINE OVERLAY ======== */
+/* === MACHINE OVERLAY === */
 
 .machine-overlay {
     position: fixed;
-    inset: 0;
-    z-index: 9500;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     background: rgba(5, 5, 8, 0.95);
-    display: flex;
+    display: none !important;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    z-index: 100;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.machine-overlay:not(.hidden) {
+    display: flex !important;
 }
 
 .machine-overlay.hidden {
@@ -1718,400 +1738,1154 @@ h3 { font-size: 16px; }
 }
 
 .machine-shell {
-    width: 100%;
-    max-width: 400px;
-    background: var(--card-bg);
-    border: 4px solid var(--accent-deep);
-    box-shadow: 16px 16px 0 var(--shadow-dark);
+    background: var(--surface);
+    border-radius: 0;
+    border: 3px solid var(--border);
     padding: 20px;
+    max-width: 320px;
+    width: 100%;
+    box-shadow: 8px 8px 0 #000;
     position: relative;
-    max-height: 90vh;
-    overflow-y: auto;
-}
-
-.machine-close {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 32px;
-    height: 32px;
-    background: var(--accent-deep);
-    border: 3px solid var(--dark-bg);
-    color: var(--light-text);
-    font-size: 20px;
-    cursor: pointer;
-    box-shadow: 4px 4px 0 var(--shadow-accent);
+    margin: auto;
 }
 
 .machine-header-line {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 3px solid var(--border-color);
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
 }
 
 .machine-title {
     font-family: 'Press Start 2P', monospace;
-    font-size: 14px;
+    font-size: 11px;
+    color: var(--text);
+    text-shadow: 2px 2px 0 var(--primary-deep);
     text-transform: uppercase;
-    letter-spacing: 1px;
-    text-shadow: 3px 3px 0 var(--shadow-accent);
+    margin: 0;
 }
 
 .machine-price {
     font-family: 'Press Start 2P', monospace;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #ffd52e;
-}
-
-.machine-price span {
-    font-weight: 700;
+    font-size: 9px;
+    color: var(--gold);
 }
 
 .machine-viewport {
-    background: var(--border-color);
-    border: 4px solid var(--border-color);
-    height: 120px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    height: 150px;
+    margin: 16px 0;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 16px;
-    position: relative;
-    overflow: hidden;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.1);
 }
 
-.machine-boxes {
-    display: flex;
-    gap: 8px;
+.machine-claw, .machine-boxes {
+    position: absolute;
     width: 100%;
     height: 100%;
-    align-items: center;
-    justify-content: center;
 }
 
 .machine-box {
-    width: 60px;
-    height: 100px;
-    background: var(--card-bg);
-    border: 3px solid var(--accent-deep);
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    font-size: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 32px;
-    box-shadow: inset 2px 2px 0 rgba(0,0,0,0.5);
-}
-
-.machine-claw {
-    display: none;
 }
 
 .machine-result {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 12px;
+    margin: 12px 0;
     text-align: center;
-    padding: 16px;
-    background: rgba(147, 51, 234, 0.1);
-    border: 3px solid var(--accent-deep);
-    margin-bottom: 16px;
+    box-shadow: 2px 2px 0 #000;
 }
 
 .machine-result.hidden {
-    display: none !important;
+    display: none;
 }
 
 .machine-result-emoji {
-    font-size: 48px;
+    font-size: 40px;
     margin-bottom: 8px;
-    filter: drop-shadow(4px 4px 0 var(--shadow-accent));
 }
 
 .machine-result-text {
     font-family: 'Press Start 2P', monospace;
-    font-size: 14px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--accent-light);
+    font-size: 9px;
+    color: var(--text);
+    text-shadow: 2px 2px 0 var(--primary-deep);
 }
 
 .machine-main-btn {
     width: 100%;
-    margin-bottom: 16px;
+    margin: 12px 0;
 }
 
 .machine-prize-strip {
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
     padding: 8px;
-    margin-bottom: 16px;
+    margin: 12px 0;
+    min-height: 60px;
+    box-shadow: 2px 2px 0 #000;
     display: flex;
-    gap: 8px;
+    gap: 4px;
     overflow-x: auto;
-    min-height: 50px;
-    align-items: center;
 }
 
 .machine-hint {
-    font-size: 9px;
-    color: var(--muted-text);
-    background: rgba(147, 51, 234, 0.05);
-    border: 2px solid var(--border-color);
-    padding: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    line-height: 1.4;
-    margin-bottom: 16px;
+    text-align: center;
+    margin: 12px 0;
+    line-height: 1.3;
 }
 
 .machine-stats-summary {
-    background: var(--border-color);
-    border: 3px solid var(--border-color);
-    padding: 12px;
-    font-size: 10px;
-    color: var(--light-text);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.machine-stat {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px;
+    text-align: center;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.machine-stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
     text-transform: uppercase;
 }
 
-/* ======== BOTTOM NAVIGATION ======== */
+.machine-stat-value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    margin-top: 4px;
+}
+
+/* === BOTTOM NAVBAR === */
 
 .bottom-nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    max-width: 480px;
+    max-width: 390px;
     margin: 0 auto;
+    height: 60px;
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    border-bottom: none;
+    border-top: 4px solid var(--primary);
+    box-shadow: 0 -5px 0 #000;
     display: flex;
     justify-content: space-around;
     align-items: center;
-    background: var(--card-bg);
-    border-top: 4px solid var(--accent-deep);
-    box-shadow: 0 -8px 16px var(--shadow-dark);
-    z-index: 1000;
-    padding: 8px 0;
+    z-index: 90;
 }
 
 .nav-item {
     flex: 1;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    /* padding: 8px; */
+    gap: 2px;
     cursor: pointer;
-    transition: all 0.05s ease-out;
-    color: var(--muted-text);
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    transition: none;
+}
+
+.nav-item:active {
+    transform: none;
 }
 
 .nav-item.active {
-    color: var(--accent-deep);
-}
-
-.nav-item:hover {
-    color: var(--accent-light);
+    color: var(--primary-light);
 }
 
 .nav-icon {
-    font-size: 22px;
-    margin-bottom: 4px;
-    filter: drop-shadow(2px 2px 0 rgba(147, 51, 234, 0.3));
+    font-size: 20px;
 }
 
 .nav-label {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 9px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
-/* ======== ANIMATIONS ======== */
+/* === BONUSES SECTION === */
 
-@keyframes blinkCursor {
-    0%, 49% { opacity: 1; }
-    50%, 100% { opacity: 0; }
+.active-bonuses-section {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    padding: 12px;
+    margin: 16px 0;
+    box-shadow: 5px 5px 0 #000;
 }
 
-@keyframes bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
+.bonuses-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--text);
+    text-shadow: 2px 2px 0 var(--primary-deep);
+    margin: 0 0 12px 0;
 }
 
-
-@keyframes mythicalGlow {
-    0% {
-        box-shadow: 0 0 10px var(--mythical-dark), 0 0 20px var(--mythical-color);
-    }
-    50% {
-        box-shadow: 0 0 20px var(--mythical-light), 0 0 40px var(--mythical-color), 0 0 60px rgba(233, 30, 99, 0.3);
-    }
-    100% {
-        box-shadow: 0 0 10px var(--mythical-dark), 0 0 20px var(--mythical-color);
-    }
-}
-/* ======== RESPONSIVE ======== */
-
-
-/* ======== MYTHICAL PRIZE STYLING ======== */
-
-.prize-mythical,
-.prize-icon.prize-mythical {
-    animation: mythicalGlow 2.4s ease-in-out infinite;
-    color: var(--mythical-light);
-    text-shadow: 0 0 8px var(--mythical-color), 0 0 4px var(--mythical-dark);
-    border-color: var(--mythical-color);
+.bonuses-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.prize-icon-img.prize-mythical {
-    filter: drop-shadow(0 0 12px var(--mythical-color)) drop-shadow(0 0 6px var(--mythical-dark));
-    animation: mythicalGlow 2.4s ease-in-out infinite;
-}
-@media (max-width: 768px) {
-    #app {
-        padding: 0 8px 90px;
-    }
-
-    .app-header {
-        flex-wrap: wrap;
-        padding: 10px 12px;
-    }
-
-    .profile-stats-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    .profile-page-header {
-        flex-direction: column;
-    }
-
-    .profile-avatar-big {
-        width: 60px;
-        height: 60px;
-        font-size: 32px;
-    }
+.bonus-item {
+    background: var(--surface-2);
+    border: 2px solid var(--primary-light);
+    border-radius: 0;
+    padding: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--text);
+    text-transform: uppercase;
 }
 
-@media (max-width: 640px) {
-    body {
-        font-size: 12px;
-    }
+/* === COLLECTIONS CONTAINER === */
 
-    h1 { font-size: clamp(18px, 3vw, 32px); }
-    h2 { font-size: clamp(14px, 2vw, 20px); }
-
-    #app {
-        padding: 0 6px 100px;
-    }
-
-    .btn {
-        padding: 10px 16px;
-        font-size: 9px;
-    }
-
-    .mini-games-grid {
-        grid-template-columns: repeat(3,1fr);
-        gap: 12px;
-    }
-
-    .machine-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
-
-    .profile-stats-grid {
-        grid-template-columns: 1fr !important;
-    }
+.collections-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
-@media (max-width: 480px) {
-    body {
-        font-size: 11px;
-    }
+/* === COLLECTION STYLES (MECHANICS.md 10: коллекции) === */
 
-    h1 { font-size: clamp(14px, 2.5vw, 24px); }
-    h2 { font-size: clamp(12px, 1.8vw, 18px); }
-
-    #app {
-        padding: 0 4px 100px;
-    }
-
-    .app-header {
-        padding: 8px;
-        gap: 8px;
-    }
-
-    .profile-right {
-        gap: 8px;
-    }
-
-    .header-balance {
-        font-size: 12px;
-    }
-
-    .header-level {
-        padding: 4px 8px;
-        font-size: 8px;
-    }
-
-    .btn {
-        padding: 8px 12px;
-        font-size: 8px;
-    }
-
-    .btn.small {
-        padding: 4px 8px;
-        font-size: 7px;
-    }
-
-    .machine-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .section-title {
-        font-size: 12px;
-        margin: 16px 0 12px 0;
-    }
-
-    .game-modal {
-        max-width: 95vw;
-    }
-
-    .machine-shell {
-        max-width: 95vw;
-    }
-
-    .inventory-modal-dialog {
-        max-width: 95vw;
-    }
-
-    .inventory-item {
-        padding: 6px;
-    }
-
-    .profile-rating-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .profile-stats-grid {
-        grid-template-columns: 1fr !important;
-    }
+.collection-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 12px;
+    box-shadow: 3px 3px 0 #000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
-/* ======== SCROLLBAR ======== */
+.collection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
 
-::-webkit-scrollbar {
-    width: 8px;
+.collection-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--text);
+    text-shadow: 1px 1px 0 var(--primary-deep);
+}
+
+.collection-bonus {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.collection-progress {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--gold);
+    margin-bottom: 8px;
+}
+
+.collection-slots {
+    display: flex;
+    gap: 6px;
+}
+
+.collection-slot {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border);
+    border-radius: 0;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 1px 1px 0 #000;
+}
+
+.collection-slot.empty {
+    opacity: 0.4;
+    filter: grayscale(100%);
+}
+
+/* === INVENTORY MODAL === */
+
+.inventory-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(5, 5, 8, 0.9);
+    display: none !important;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.inventory-modal.active {
+    display: flex !important;
+}
+
+.inventory-modal.hidden {
+    display: none !important;
+}
+
+.inventory-modal-dialog {
+    background: var(--surface);
+    border-radius: 0;
+    border: 3px solid var(--border);
+    padding: 20px;
+    max-width: 280px;
+    width: 90%;
+    box-shadow: 8px 8px 0 #000;
+    animation: lmPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+}
+
+.inventory-modal-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    background: var(--danger);
+    border: 2px solid var(--danger);
+    border-radius: 0;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 2px 2px 0 #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.inventory-modal-close:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #000;
+}
+
+.inventory-modal-body {
+    display: flex;
+    gap: 12px;
+}
+
+.inventory-modal-emoji {
+    font-size: 48px;
+    flex-shrink: 0;
+}
+
+.inventory-modal-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.inventory-modal-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.inventory-modal-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+}
+
+.inventory-modal-rarity {
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.inventory-modal-value {
+    color: var(--gold);
+}
+
+.inventory-modal-progress {
+    margin: 8px 0;
+}
+
+.inv-progress {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 4px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.inv-progress-bar {
     height: 8px;
+    background: var(--surface);
+    border-radius: 0;
+    width: 100%;
+    position: relative;
 }
 
-::-webkit-scrollbar-track {
-    background: var(--border-color);
+.inv-progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
 }
 
-::-webkit-scrollbar-thumb {
-    background: var(--accent-deep);
-    border: 2px solid var(--border-color);
+.inv-progress-text {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 2px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-light);
+.inventory-modal-sell {
+    margin-top: 8px;
+}
+
+.inventory-modal-sell-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.inventory-modal-sell-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+}
+
+/* Confirmation modal */
+
+.inventory-confirm-text {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--text);
+    text-shadow: 2px 2px 0 var(--primary-deep);
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.inventory-confirm-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.inventory-confirm-buttons button {
+    width: 100%;
+}
+
+/* === PROFILE PAGE STYLES === */
+
+.profile-page-main-card {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    padding: 16px;
+    box-shadow: 5px 5px 0 #000;
+    margin-bottom: 16px;
+}
+
+.profile-page-header {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+}
+
+.profile-avatar-big {
+    width: 60px;
+    height: 60px;
+    border: 3px solid var(--border);
+    border-radius: 0;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+    box-shadow: 3px 3px 0 #000;
+}
+
+.profile-page-header-text {
+    flex: 1;
+}
+
+.profile-name-big {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--text);
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 var(--primary-deep);
+    margin: 0 0 4px 0;
+}
+
+.profile-header-badges {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.profile-lvl-badge {
+    background: var(--primary);
+    border: 2px solid var(--primary);
+    border-radius: 0;
+    padding: 4px 8px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--text);
+    box-shadow: 2px 2px 0 var(--primary-deep);
+    text-transform: uppercase;
+}
+
+.profile-league-chip {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 4px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    box-shadow: 1px 1px 0 #000;
+    text-transform: uppercase;
+}
+
+.profile-league-progress {
+    margin: 12px 0;
+}
+
+.profile-league-progress-bar {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    height: 12px;
+    overflow: hidden;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.profile-league-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #9333ea, #c084fc);
+    width: 0%;
+    transition: width 0.3s ease-out;
+}
+
+.profile-league-progress-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    text-align: center;
+    margin-top: 4px;
+}
+
+.profile-rating-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+
+.profile-rating-card {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.rating-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.rating-main {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--text);
+    text-shadow: 1px 1px 0 var(--primary-deep);
+    margin: 4px 0;
+}
+
+.rating-main-big {
+    color: var(--gold);
+    font-size: 12px;
+}
+
+.rating-unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    margin-left: 4px;
+}
+
+.rating-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    line-height: 1.2;
+    margin: 2px 0;
+}
+
+.rating-chip {
+    display: inline-block;
+    background: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 0;
+    padding: 2px 4px;
+    color: var(--text);
+    margin-top: 2px;
+}
+
+.profile-subtitle {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--text);
+    text-shadow: 2px 2px 0 var(--primary-deep);
+    text-transform: uppercase;
+    margin: 16px 0 12px 0;
+}
+
+.profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.profile-stat-card {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px;
+    text-align: center;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.profile-stat-card .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.profile-stat-card .value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--gold);
+}
+
+.profile-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-align: center;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.profile-leaderboard {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    padding: 12px;
+    box-shadow: 5px 5px 0 #000;
+    margin-top: 12px;
+}
+
+.profile-leaderboard-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.leaderboard-tab {
+    flex: 1;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    color: var(--muted);
+    padding: 6px;
+    font-size: 7px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.leaderboard-tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--text);
+}
+
+.leaderboard-tab:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #000;
+}
+
+.profile-leaderboard-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 60px;
+    gap: 8px;
+    padding: 8px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.profile-leaderboard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.leaderboard-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 60px;
+    gap: 8px;
+    padding: 8px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    box-shadow: 1px 1px 0 #000;
+}
+
+.leaderboard-row.current {
+    border-color: var(--primary);
+    background: rgba(147, 51, 234, 0.18);
+}
+
+.pl-col-name, .pl-row-name {
+    color: var(--text);
+}
+
+.pl-col-metric, .pl-row-metric {
+    color: var(--gold);
+    text-align: center;
+}
+
+.pl-col-place, .pl-row-place {
+    color: var(--muted);
+    text-align: right;
+}
+
+/* ================================ */
+/* 🛍️ МАГАЗИН УЛУЧШЕНИЙ (раздел 7) */
+/* ================================ */
+
+.shop-upgrades {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.shop-card {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    box-shadow: 5px 5px 0 #000;
+}
+
+.shop-card-icon {
+    font-size: 32px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.shop-card-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.shop-card-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--primary-light);
+    text-transform: uppercase;
+}
+
+.shop-card-desc {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--text);
+    line-height: 1.4;
+}
+
+.shop-current-value {
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+}
+
+.shop-pip-scale {
+    margin: 6px 0 0 0;
+}
+
+.pip-container {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    max-width: 200px;
+}
+
+.pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 0;
+    border: 1px solid var(--border);
+}
+
+.pip.purchased {
+    background: var(--primary-light);
+    border-color: var(--primary-light);
+}
+
+.pip.available {
+    background: var(--surface-2);
+    border-color: var(--border);
+}
+
+.pip.locked {
+    background: #0a0812;
+    border-color: #1a0e1e;
+}
+
+.shop-level-info {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+}
+
+.shop-buy-btn {
+    align-self: flex-start;
+    font-size: 8px;
+    padding: 6px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.shop-buy-btn:disabled {
+    background: var(--border);
+    border-color: var(--border);
+    color: var(--muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* ================================ */
+/* 🏆 ЛИГИ & 📈 УРОВНИ (модалки)   */
+/* ================================ */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: none !important;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.modal-overlay:not(.hidden) {
+    display: flex !important;
+}
+
+.modal-overlay.hidden {
+    display: none !important;
+}
+
+.modal-container {
+    background: var(--surface);
+    border: 3px solid var(--border);
+    border-radius: 0;
+    padding: 16px;
+    max-height: 80vh;
+    overflow-y: auto;
+    max-width: 360px;
+    box-shadow: 8px 8px 0 #000;
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--danger);
+    border: 2px solid var(--danger);
+    color: var(--text);
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
+}
+
+.modal-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    color: var(--primary-light);
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 var(--primary-deep);
+    margin-bottom: 16px;
+}
+
+/* -------- ЛИГИ ЭКРАН -------- */
+
+.current-league-card {
+    background: var(--surface-2);
+    border: 3px solid var(--primary);
+    border-radius: 0;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 16px;
+    box-shadow: 3px 3px 0 #000;
+}
+
+.league-emoji {
+    font-size: 40px;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.league-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--primary-light);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.league-progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.league-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.league-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    width: 0%;
+    transition: width 0.25s ease-out;
+}
+
+.league-progress-percent {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--gold);
+}
+
+.leagues-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.league-item {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.league-item.current {
+    border-color: var(--primary);
+    border-width: 3px;
+    background: rgba(147, 51, 234, 0.1);
+}
+
+.league-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.league-info {
+    flex: 1;
+}
+
+.league-item-name {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
+    color: var(--text);
+    text-transform: uppercase;
+}
+
+.league-threshold {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+.league-bonus {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--gold);
+    margin-top: 2px;
+}
+
+/* -------- УРОВНИ ЭКРАН -------- */
+
+.levels-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.level-item {
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 0;
+    padding: 8px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.level-item.current {
+    border-color: var(--primary);
+    border-width: 3px;
+    background: rgba(147, 51, 234, 0.1);
+}
+
+.level-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.level-number {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--primary-light);
+}
+
+.level-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.level-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.level-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.level-stat-value {
+    color: var(--gold);
+    font-size: 7px;
+}
+
+.level-machines {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6px;
+    color: var(--success);
+    margin-top: 4px;
 }
