@@ -61,6 +61,7 @@ import { initDice }     from "./games/dice.js";
 
 // Авторизация
 const loginBtn = document.getElementById("login");
+const authBlockEl = document.querySelector(".auth-block");
 
 // Профильный хедер
 const profileAvatarEl = document.getElementById("profileAvatar");
@@ -226,7 +227,8 @@ async function startBrowserAuth() {
                 if (data.status === 'linked' && data.token) {
                     clearInterval(poll);
                     await signInWithCustomToken(auth, data.token);
-                    loginBtn.classList.add("hidden");
+                    loginBtn?.classList.add("hidden");
+                    authBlockEl?.classList.add("hidden");
                 }
             } catch (e) { /* тихо ждем */ }
         }, 3000);
@@ -2592,9 +2594,7 @@ if (loginBtn) {
 // ==================== Mock авторизация для локального тестирования ====================
 
 if (isMockAuthed()) {
-    console.log('🧪 Mock auth detected in localStorage');
     const mockUser = getMockUser();
-    console.log('🧪 Mock user:', mockUser);
     
     // Создаём fake Firebase user для обхода API ошибок
     const fakeFirebaseUser = {
@@ -2638,9 +2638,8 @@ if (isMockAuthed()) {
                 set(val) { /* ignore */ },
                 configurable: true
             });
-            console.log('✅ Mock user injected into auth');
         } catch(e) {
-            console.warn('Could not override auth.currentUser:', e);
+            // Could not override auth.currentUser
         }
     }
 }
@@ -2663,11 +2662,9 @@ async function handleAuthStateChange(user) {
             // РЕШАЕМ: Бот или Браузер?
             if (isTelegramWebApp()) {
                 // Мы в Mini App — запускаем тихий вход
-                console.log("Mini App detected, starting auto-auth...");
                 await loginWithTelegram();
             } else {
                 // Мы в обычном браузере — вешаем событие на клик
-                console.log("Browser detected, waiting for click...");
                 loginBtn.onclick = (e) => {
                     e.preventDefault();
                     startBrowserAuth();
@@ -2681,6 +2678,7 @@ async function handleAuthStateChange(user) {
     uid = user.uid;
     userRef = doc(db, "users", uid);
     if (loginBtn) loginBtn.classList.add("hidden");
+    if (authBlockEl) authBlockEl.classList.add("hidden");
 
     const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user || null;
     await ensureGameFields(uid, tgUser);
