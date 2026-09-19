@@ -1068,6 +1068,64 @@ button:disabled {
     color: var(--gold);
 }
 
+/* === INVENTORY CARDS (per design) === */
+
+.inv-card {
+    background: #0c0a12;
+    border: 3px solid #888;
+    box-shadow: 4px 4px 0 #000;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.inv-card:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #000;
+}
+
+.inv-card-icon {
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    overflow: hidden;
+}
+
+.inv-card-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 2px 5px;
+    background: #050508;
+    border-left: 2px solid #2b2040;
+    border-bottom: 2px solid #2b2040;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #c084fc;
+}
+
+.inv-card-bottom {
+    padding: 6px 6px 7px;
+}
+
+.inv-card-name {
+    font-size: 8px;
+    line-height: 1.4;
+    height: 22px;
+    overflow: hidden;
+    margin-bottom: 3px;
+}
+
+.inv-card-value {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #ffd52e;
+}
+
 /* === MACHINES/GAMES (MECHANICS.md 8) === */
 
 .machines-container {
@@ -2198,22 +2256,25 @@ button:disabled {
 .machine-close-btn {
     position: absolute;
     top: 8px;
-    right: 8px;
-    width: 28px;
-    height: 28px;
-    background: var(--surface);
-    border: 2px solid var(--border);
-    color: var(--text);
-    font-size: 16px;
+    left: 8px;
+    padding: 6px 12px;
+    background: #0c0a12;
+    border: 3px solid #9333ea;
+    color: #c084fc;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 8px;
     cursor: pointer;
     z-index: 200;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 4px;
+    box-shadow: 4px 4px 0 #000;
 }
 
 .machine-close-btn:active {
     transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #000;
 }
 
 .machine-result {
@@ -2912,6 +2973,71 @@ button:disabled {
 .pl-col-place, .pl-row-place {
     color: var(--muted);
     text-align: right;
+}
+
+/* === LEADERBOARD PAGE === */
+
+.leaderboard-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.leaderboard-header {
+    display: grid;
+    grid-template-columns: 3fr 2fr 30px;
+    gap: 8px;
+    padding: 8px;
+    background: #2b2040;
+    border: 2px solid #2b2040;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    color: #a79ec7;
+    margin-bottom: 8px;
+}
+
+.leaderboard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.leaderboard-row {
+    display: grid;
+    grid-template-columns: 3fr 2fr 30px;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 8px;
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    font-size: 11px;
+}
+
+.leaderboard-row.current {
+    border-color: var(--primary);
+    background: rgba(147, 51, 234, 0.18);
+}
+
+.lb-col-name, .lb-row-name {
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lb-col-metric, .lb-row-metric {
+    color: #ffd52e;
+    font-weight: 700;
+    text-align: right;
+}
+
+.lb-col-place, .lb-row-place {
+    color: var(--muted);
+    text-align: center;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
 }
 
 /* ================================ */

@@ -93,11 +93,18 @@ const upgradeCostEl = document.getElementById("upgradeCost");
 // Mini-games / Inventory
 const machinesEl  = document.getElementById("machines");
 const inventoryEl = document.getElementById("inventory");
+const slotFreeLink = document.querySelector(".slot-free-link");
 // табы и вьюхи инвентаря
 const inventoryTabAllBtn         = document.getElementById("inventoryTabAll");
 const inventoryTabCollectionsBtn = document.getElementById("inventoryTabCollections");
 const inventoryAllViewEl         = document.getElementById("inventoryAll");
 const inventoryCollectionsEl     = document.getElementById("inventoryCollections");
+
+// Рейтинг
+const leaderboardList           = document.getElementById("leaderboardList");
+const leaderboardTabLevelBtn    = document.getElementById("pageLeaderboardTabLevel");
+const leaderboardTabWealthBtn   = document.getElementById("pageLeaderboardTabWealth");
+const leaderboardTabCollectionBtn = document.getElementById("pageLeaderboardTabCollection");
 
 // Навигация
 const bottomNavItems = document.querySelectorAll(".bottom-nav .nav-item");
@@ -107,6 +114,7 @@ const pages          = document.querySelectorAll(".page");
 const machineOverlayEl      = document.getElementById("machineOverlay");
 const machineCloseBtn       = document.getElementById("machineCloseBtn");
 const machinePlayBtn        = document.getElementById("machinePlayBtn");
+const machinePlayAgainBtn   = document.getElementById("machinePlayAgainBtn");
 const machineTitleEl        = document.getElementById("machineTitle");
 const machinePriceEl        = document.getElementById("machinePrice");
 const machinePrizeStripEl   = document.getElementById("machinePrizeStrip");
@@ -1313,27 +1321,20 @@ function renderInventory(items) {
                 : `${count}`;
 
             const value = item.value ?? cfg.value ?? 0;
+            const rarityColor = RARITY_META[item.rarity || cfg.rarity || "common"]?.color || "#888";
 
             div.innerHTML = `
-              <div class="inv-emoji"></div>
-
-              <div class="inv-info">
-                <div class="inv-name">${item.name || cfg.name || prizeId}</div>
-
-                <div class="inv-meta">
-                  <span class="inv-value">${value} LM</span>
-                </div>
-
-                <div class="inv-progress">
-                    <div class="inv-progress-bar">
-                        <div class="inv-progress-fill" style="width:${percent}%;"></div>
-                    </div>
-                    <div class="inv-progress-text">${progressLabel}</div>
-                </div>
+              <div class="inv-card-icon" style="background:#140f22;"></div>
+              <div class="inv-card-badge">×${count}</div>
+              <div class="inv-card-bottom">
+                <div class="inv-card-name">${item.name || cfg.name || prizeId}</div>
+                <div class="inv-card-value">${value} LM</div>
               </div>
             `;
 
-            const emojiContainer = div.querySelector(".inv-emoji");
+            div.style.borderColor = rarityColor;
+
+            const emojiContainer = div.querySelector(".inv-card-icon");
             renderPrizeIcon(
                 emojiContainer,
                 prizeId,
@@ -1415,6 +1416,8 @@ function subscribeToUser(userUid) {
             collectionValue: data.collectionValue ?? 0,
             collectionCount: data.collectionCount ?? 0,
         });
+
+        initLeaderboardPage(uid);
 
         const onlineDot = document.getElementById("onlineDot");
         if (onlineDot) onlineDot.classList.remove("hidden");
@@ -2247,6 +2250,12 @@ function closeMachineOverlay() {
     currentMachineId = null;
 }
 
+function hideMachineResult() {
+    if (machineResultEl) {
+        machineResultEl.classList.add("hidden");
+    }
+}
+
 const LOSE_MESSAGES = [
     "Коготь почесал витрину и ушёл ни с чем.",
     "Игрушка подмигнула и снова спряталась 😏",
@@ -2550,6 +2559,9 @@ if (inventoryTabCollectionsBtn) {
     inventoryTabCollectionsBtn.addEventListener("click", () => setInventoryTab("collections"));
 }
 
+if (slotFreeLink) {
+    slotFreeLink.addEventListener("click", () => setActivePage("pageShop"));
+}
 
 if (inventoryModalCloseBtn) {
     inventoryModalCloseBtn.addEventListener("click", () => {
@@ -2616,6 +2628,13 @@ if (machineCloseBtn) {
 }
 if (machinePlayBtn) {
     machinePlayBtn.addEventListener("click", () => {
+        handleMachinePlayClick();
+    });
+}
+
+if (machinePlayAgainBtn) {
+    machinePlayAgainBtn.addEventListener("click", () => {
+        hideMachineResult();
         handleMachinePlayClick();
     });
 }
@@ -3217,6 +3236,150 @@ window.gamesFunctions = {
 };
 
 renderMachines();
+
+// Leaderboard page state
+let leaderboardState = {
+    currentMetric: "level",
+    allUsers: [],
+    currentUid: null,
+};
+
+function formatNumberForLeaderboard(value) {
+    const num = Number(value) || 0;
+    if (num < 10000) return `${num}`;
+    const units = [
+        { v: 1e9, s: "B" },
+        { v: 1e6, s: "M" },
+        { v: 1e3, s: "K" },
+    ];
+    for (const u of units) {
+        if (num >= u.v) return `${(num / u.v).toFixed(1)}${u.s}`;
+    }
+    return `${num}`;
+}
+
+function getSortedLeaderboard(metric) {
+    const sorted = [...leaderboardState.allUsers];
+    sorted.sort((a, b) => {
+        if (metric === "wealth") {
+            return (b.balance || 0) - (a.balance || 0);
+        } else if (metric === "collection") {
+            if (b.collectionValue !== a.collectionValue) {
+                return (b.collectionValue || 0) - (a.collectionValue || 0);
+            }
+            return (b.collectionCount || 0) - (a.collectionCount || 0);
+        } else {
+            // level
+            if (b.level !== a.level) return (b.level || 0) - (a.level || 0);
+            return (b.totalEarned || 0) - (a.totalEarned || 0);
+        }
+    });
+    return sorted;
+}
+
+function renderLeaderboard() {
+    if (!leaderboardList) return;
+
+    const sorted = getSortedLeaderboard(leaderboardState.currentMetric);
+    leaderboardList.innerHTML = "";
+
+    sorted.forEach((user, index) => {
+        const row = document.createElement("div");
+        row.className = "leaderboard-row";
+
+        if (user.uid === leaderboardState.currentUid) {
+            row.classList.add("current");
+        }
+
+        let metricValue = "";
+        if (leaderboardState.currentMetric === "wealth") {
+            metricValue = formatNumberForLeaderboard(user.balance || 0);
+        } else if (leaderboardState.currentMetric === "collection") {
+            metricValue = formatNumberForLeaderboard(user.collectionValue || 0);
+        } else {
+            metricValue = `LVL ${user.level || 0}`;
+        }
+
+        row.innerHTML = `
+            <span class="lb-row-name">${user.name || "Игрок"}</span>
+            <span class="lb-row-metric">${metricValue}</span>
+            <span class="lb-row-place">#${index + 1}</span>
+        `;
+
+        leaderboardList.appendChild(row);
+    });
+}
+
+async function loadLeaderboardData() {
+    try {
+        const colRef = collection(db, "users");
+        const snap = await getDocs(colRef);
+
+        const users = [];
+        snap.forEach((docSnap) => {
+            const data = docSnap.data() || {};
+            users.push({
+                uid: docSnap.id,
+                name: data.firstName || data.username || data.displayName || "Игрок",
+                level: data.level ?? 0,
+                balance: data.balance ?? 0,
+                totalEarned: data.totalEarned ?? 0,
+                collectionValue: data.collectionValue ?? 0,
+                collectionCount: data.collectionCount ?? 0,
+            });
+        });
+
+        leaderboardState.allUsers = users;
+        renderLeaderboard();
+    } catch (e) {
+        console.error("leaderboard load error:", e);
+    }
+}
+
+function initLeaderboardPage(uid) {
+    leaderboardState.currentUid = uid;
+
+    if (leaderboardTabLevelBtn) {
+        leaderboardTabLevelBtn.classList.toggle("active", leaderboardState.currentMetric === "level");
+        leaderboardTabLevelBtn.addEventListener("click", () => {
+            leaderboardState.currentMetric = "level";
+            updateLeaderboardTabs();
+            renderLeaderboard();
+        });
+    }
+
+    if (leaderboardTabWealthBtn) {
+        leaderboardTabWealthBtn.classList.toggle("active", leaderboardState.currentMetric === "wealth");
+        leaderboardTabWealthBtn.addEventListener("click", () => {
+            leaderboardState.currentMetric = "wealth";
+            updateLeaderboardTabs();
+            renderLeaderboard();
+        });
+    }
+
+    if (leaderboardTabCollectionBtn) {
+        leaderboardTabCollectionBtn.classList.toggle("active", leaderboardState.currentMetric === "collection");
+        leaderboardTabCollectionBtn.addEventListener("click", () => {
+            leaderboardState.currentMetric = "collection";
+            updateLeaderboardTabs();
+            renderLeaderboard();
+        });
+    }
+
+    loadLeaderboardData();
+}
+
+function updateLeaderboardTabs() {
+    if (leaderboardTabLevelBtn) {
+        leaderboardTabLevelBtn.classList.toggle("active", leaderboardState.currentMetric === "level");
+    }
+    if (leaderboardTabWealthBtn) {
+        leaderboardTabWealthBtn.classList.toggle("active", leaderboardState.currentMetric === "wealth");
+    }
+    if (leaderboardTabCollectionBtn) {
+        leaderboardTabCollectionBtn.classList.toggle("active", leaderboardState.currentMetric === "collection");
+    }
+}
 
 // Display active bonuses on farm screen
 function displayActiveBonuses(openedCollections) {

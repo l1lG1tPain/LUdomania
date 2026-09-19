@@ -360,6 +360,27 @@
 
         </section>
 
+        <!-- РЕЙТИНГ ИГРОКОВ -->
+        <section id="pageLeaderboard" class="page">
+            <h2 class="section-title">🏆 Рейтинг игроков</h2>
+
+            <div class="leaderboard-tabs">
+                <button id="pageLeaderboardTabLevel" class="leaderboard-tab active">Уровень</button>
+                <button id="pageLeaderboardTabWealth" class="leaderboard-tab">Богатство</button>
+                <button id="pageLeaderboardTabCollection" class="leaderboard-tab">Коллекция</button>
+            </div>
+
+            <div class="leaderboard-header">
+                <span class="lb-col-name">НИК</span>
+                <span class="lb-col-metric">ХАРАКТЕРИСТИКА</span>
+                <span class="lb-col-place">№</span>
+            </div>
+
+            <div id="leaderboardList" class="leaderboard-list">
+                <!-- сюда JS будет рендерить строки игроков -->
+            </div>
+        </section>
+
         <!-- МАГАЗИН УЛУЧШЕНИЙ (MECHANICS.md раздел 7) -->
         <section id="pageShop" class="page">
             <h2 class="section-title">🛍️ Магазин улучшений</h2>
@@ -579,7 +600,7 @@
             </div>
 
             <!-- КНОПКА ЗАКРЫТИЯ -->
-            <button id="machineCloseBtn" class="machine-close-btn">✕</button>
+            <button id="machineCloseBtn" class="machine-close-btn">← Назад</button>
 
             <!-- РЕЗУЛЬТАТ ИГРЫ (СКРЫТ ПО УМОЛЧАНИЮ) -->
             <div id="machineResult" class="machine-result hidden">
@@ -588,6 +609,9 @@
                     <div id="machineResultEmoji" class="result-emoji"></div>
                     <div id="machineResultText" class="result-title"></div>
                     <div id="machineResultDesc" class="result-desc"></div>
+                    <button id="machinePlayAgainBtn" class="btn primary" style="margin-top: 12px; width: 100%;">
+                        ▶ Ещё раз
+                    </button>
                 </div>
             </div>
         </div>
