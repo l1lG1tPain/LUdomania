@@ -2111,8 +2111,41 @@ function openMachineOverlay(machineId) {
     if (machineTitleEl) machineTitleEl.textContent = machine.name;
     if (machinePriceEl) machinePriceEl.textContent = machine.price;
 
+    // Заполнить кучу призов в витрине
+    if (glassPrizePileEl && machine.prizePool) {
+        glassPrizePileEl.innerHTML = "";
+        const prizeArray = machine.prizePool.concat(machine.prizePool).slice(0, 8);
+        let delay = 0;
+        prizeArray.forEach((prizeId) => {
+            const prize = PRIZES[prizeId];
+            if (prize) {
+                const div = document.createElement("div");
+                div.className = "prize-in-pile";
+                div.style.animationDelay = (delay * 0.12) + "s";
+                div.innerHTML = `<span style="font-size: 24px;">${prize.emoji || '🎁'}</span>`;
+                glassPrizePileEl.appendChild(div);
+                delay++;
+            }
+        });
+    }
+
+    // Сбросить позицию каретки
+    if (machineCarriageEl) {
+        machineCarriageEl.style.left = "14%";
+        if (carriageRopeEl) carriageRopeEl.style.height = "40px";
+    }
+
+    // Раскрыть клешню
+    if (clawJawLeftEl && clawJawRightEl) {
+        clawJawLeftEl.classList.remove("grabbing");
+        clawJawRightEl.classList.remove("grabbing");
+    }
+
+    // Статус готовности
+    if (machineStatusEl) machineStatusEl.textContent = "ВСТАВЬ ЖЕТОН";
+    if (joystickBallEl) joystickBallEl.classList.remove("busy");
+
     fillMachinePrizeStrip(machineId);
-    updateMachineStatsSummary(machineId);
 
     machineOverlayEl.classList.remove("hidden");
     machineOverlayEl.classList.add("active");
@@ -2122,6 +2155,7 @@ function closeMachineOverlay() {
     if (!machineOverlayEl || machineSpinRunning) return;
 
     machineOverlayEl.classList.remove("active");
+    machineOverlayEl.classList.remove("spinning");
     machineOverlayEl.classList.add("hidden");
     currentMachineId = null;
 }
@@ -2138,6 +2172,65 @@ const LOSE_MESSAGES = [
     "Автомат сделал вид, что лаганул. Но нет.",
     "ЛудоМани минус, опыта плюс — тоже выгода, да?",
 ];
+
+async function animateClawSequence() {
+    // Случайная позиция (0%, 33%, 66%)
+    const positions = ["14%", "40%", "66%"];
+    const targetPos = positions[Math.floor(Math.random() * positions.length)];
+
+    // Фаза 1: MOVING (0-700ms) - каретка едет
+    if (machineCarriageEl && machineStatusEl) {
+        machineStatusEl.textContent = "РАБОТАЕТ...";
+        if (joystickBallEl) joystickBallEl.classList.add("busy");
+        machineCarriageEl.style.left = targetPos;
+    }
+
+    // Ждём конца движения каретки
+    await new Promise(r => setTimeout(r, 700));
+
+    // Фаза 2: DROPPING (700-1500ms) - трос опускается
+    if (carriageRopeEl) {
+        carriageRopeEl.style.height = "104px";
+    }
+
+    // Ждём опускания
+    await new Promise(r => setTimeout(r, 800));
+
+    // Фаза 3: GRABBING (1500-2100ms) - клешня закрывается
+    if (clawJawLeftEl && clawJawRightEl) {
+        clawJawLeftEl.classList.add("grabbing");
+        clawJawRightEl.classList.add("grabbing");
+    }
+
+    // Ждём захвата и дрожания
+    await new Promise(r => setTimeout(r, 600));
+
+    // Фаза 4: RISING (2100-2800ms) - трос поднимается
+    if (carriageRopeEl) {
+        carriageRopeEl.style.height = "40px";
+    }
+
+    // Ждём поднятия
+    await new Promise(r => setTimeout(r, 700));
+
+    // Фаза 5: CARRYING (2800-3500ms) - каретка возвращается
+    if (machineCarriageEl) {
+        machineCarriageEl.style.left = "14%";
+    }
+
+    // Ждём возврата
+    await new Promise(r => setTimeout(r, 700));
+
+    // Фаза 6: IDLE - статус готовности
+    if (machineStatusEl && joystickBallEl) {
+        machineStatusEl.textContent = "ВСТАВЬ ЖЕТОН";
+        joystickBallEl.classList.remove("busy");
+    }
+    if (clawJawLeftEl && clawJawRightEl) {
+        clawJawLeftEl.classList.remove("grabbing");
+        clawJawRightEl.classList.remove("grabbing");
+    }
+}
 
 async function handleMachinePlayClick() {
     const now = Date.now();
@@ -2168,12 +2261,13 @@ async function handleMachinePlayClick() {
     machineResultEl?.classList.add("hidden");
 
     try {
-        await new Promise((r) => setTimeout(r, 450));
+        // Запустить анимацию клешни и игру одновременно
+        const [result] = await Promise.all([
+            spinMachine(currentMachineId),
+            animateClawSequence()
+        ]);
 
-        const result = await spinMachine(currentMachineId);
-
-        await new Promise((r) => setTimeout(r, 350));
-        machineOverlayEl.classList.remove("spinning");
+        await new Promise((r) => setTimeout(r, 500));
 
         if (!machineResultEl || !machineResultEmojiEl || !machineResultTextEl) {
             return;
