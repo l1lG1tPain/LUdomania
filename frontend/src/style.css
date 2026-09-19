@@ -179,6 +179,19 @@ h6 { font-size: 7px; }
     }
 }
 
+@keyframes lmSpinDice {
+    /* rotate 0 → 720°, .6s cubic-bezier(.2,.7,.3,1) */
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+    50% {
+        transform: rotate(360deg) scale(1.1);
+    }
+    100% {
+        transform: rotate(720deg) scale(1);
+    }
+}
+
 @keyframes lmGlow {
     /* пульсация фиолетового свечения, 2.4s ease-in-out infinite */
     0%, 100% {
@@ -1578,6 +1591,8 @@ button:disabled {
     padding: 20px;
     max-width: 300px;
     width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
     box-shadow: 8px 8px 0 #000;
     animation: lmPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
     position: relative;
@@ -1669,6 +1684,9 @@ button:disabled {
     font-size: 80px;
     text-align: center;
     margin: 16px 0;
+}
+
+.coinflip-coin.spin {
     animation: lmSpinCoin 0.9s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
@@ -1765,6 +1783,10 @@ button:disabled {
     font-size: 80px;
     text-align: center;
     margin: 16px 0;
+}
+
+.dice-display.spin {
+    animation: lmSpinDice 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 .dice-guess-row {

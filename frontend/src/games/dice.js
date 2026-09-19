@@ -10,7 +10,7 @@ export function initDice({ getBalance, getToken, onBalanceChange }) {
     const plusBtn      = document.getElementById("diceGuessPlus");
     const rollBtnName  = "diceRollBtn";
     const resultEl     = document.getElementById("diceResult");
-    const diceEl       = document.getElementById("diceFace");
+    const diceEl       = document.getElementById("diceDisplay");
 
     if (!overlay) return;
 
@@ -39,6 +39,11 @@ export function initDice({ getBalance, getToken, onBalanceChange }) {
         resultEl.textContent = "Бросаю...";
         resultEl.className   = "dice-result";
 
+        // Запускаем анимацию
+        if (diceEl) {
+            diceEl.classList.add("spin");
+        }
+
         let data = null;
         let fetchError = false;
 
@@ -60,13 +65,21 @@ export function initDice({ getBalance, getToken, onBalanceChange }) {
         }
 
         // Ждём конца анимации
-        await new Promise(r => setTimeout(r, 1000));
+        await new Promise(r => setTimeout(r, 700));
+
+        // Останавливаем анимацию
+        if (diceEl) diceEl.classList.remove("spin");
 
         try {
             if (fetchError || !data) {
                 resultEl.textContent = "Ошибка 😢";
                 resultEl.className   = "dice-result lose";
+                if (diceEl) diceEl.textContent = "🎲";
             } else {
+                // Показываем результат броска
+                const diceEmojis = ["", "🥚", "🥐", "🍣", "🧀", "🍗", "🍰"];
+                if (diceEl) diceEl.textContent = diceEmojis[data.roll] || `${data.roll}️⃣`;
+
                 if (data.outcome === "win") {
                     resultEl.textContent = `🎉 +${data.payout} LM! (Угадал!)`;
                     resultEl.className   = "dice-result win";
