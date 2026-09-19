@@ -515,48 +515,81 @@
     <!-- =============================== -->
     <!-- 🎰 ФУЛЛСКРИН ЭКРАН АВТОМАТА    -->
     <!-- =============================== -->
+    <!-- ПОЛНОЭКРАННЫЙ АВТОМАТ -->
     <div id="machineOverlay" class="machine-overlay hidden">
-        <div class="machine-shell">
-            <button id="machineCloseBtn" class="machine-close">✕</button>
+        <div class="machine-cabinet">
+            <!-- ВЫВЕСКА С ЛАМПОЧКАМИ -->
+            <div class="machine-marquee">
+                <div class="marquee-lamp"></div>
+                <div class="marquee-lamp" style="animation-delay: 0.3s;"></div>
+                <div class="marquee-lamp" style="animation-delay: 0.6s;"></div>
+                <div class="marquee-title">LUDOMANIA</div>
+                <div class="marquee-lamp" style="animation-delay: 0s;"></div>
+                <div class="marquee-lamp" style="animation-delay: 0.3s;"></div>
+                <div class="marquee-lamp" style="animation-delay: 0.6s;"></div>
+            </div>
 
-            <div class="machine-header-line">
-                <div id="machineTitle" class="machine-title">Автомат</div>
-                <div class="machine-price">
-                    <span id="machinePrice">0</span> LM / игра
+            <!-- ВИТРИНА С КЛЕШНЕЙ -->
+            <div class="machine-glass">
+                <div class="glass-scan"></div>
+                <div class="glass-rail"></div>
+
+                <!-- КАРЕТКА С ТРОСОМ И КЛЕШНЕЙ -->
+                <div class="machine-carriage" id="machineCarriage">
+                    <div class="carriage-rope" id="carriageRope"></div>
+                    <div class="machine-claw" id="machineClaw">
+                        <div class="claw-jaw-left" id="clawJawLeft"></div>
+                        <div class="claw-hub"></div>
+                        <div class="claw-jaw-right" id="clawJawRight"></div>
+                    </div>
+                    <div class="claw-prize" id="clawPrize"></div>
+                </div>
+
+                <!-- КУЧКА ПРИЗОВ -->
+                <div class="glass-prize-pile" id="glassPrizePile"></div>
+
+                <!-- ЛОТОК ВЫДАЧИ -->
+                <div class="glass-chute">ВЫДАЧА</div>
+            </div>
+
+            <!-- ПАНЕЛЬ УПРАВЛЕНИЯ -->
+            <div class="machine-panel">
+                <div class="panel-joystick">
+                    <div class="joystick-ball" id="joystickBall"></div>
+                    <div class="joystick-shaft"></div>
+                </div>
+                <div class="panel-status" id="machineStatus">ВСТАВЬ ЖЕТОН</div>
+                <div class="panel-slot">
+                    <div class="slot-coin"></div>
                 </div>
             </div>
 
-            <div class="machine-viewport">
-                <div class="machine-claw"></div>
-                <div class="machine-boxes">
-                    <div class="machine-box"></div>
-                    <div class="machine-box"></div>
-                    <div class="machine-box"></div>
+            <!-- БЛОК ИНФОРМАЦИИ И КНОПОК -->
+            <div class="machine-info-block">
+                <div class="info-header">
+                    <span id="machineTitle" class="info-title">Автомат</span>
+                    <span id="machinePrice" class="info-price">0</span> <span class="info-unit">LM</span>
                 </div>
+
+                <button id="machinePlayBtn" class="btn primary machine-play-btn">
+                    ▶ Играть
+                </button>
+
+                <div id="machinePrizeStrip" class="machine-prize-strip"></div>
             </div>
 
+            <!-- КНОПКА ЗАКРЫТИЯ -->
+            <button id="machineCloseBtn" class="machine-close-btn">✕</button>
+
+            <!-- РЕЗУЛЬТАТ ИГРЫ (СКРЫТ ПО УМОЛЧАНИЮ) -->
             <div id="machineResult" class="machine-result hidden">
-                <div id="machineResultEmoji" class="machine-result-emoji"></div>
-                <div id="machineResultText" class="machine-result-text"></div>
+                <div class="result-bg"></div>
+                <div class="result-card">
+                    <div id="machineResultEmoji" class="result-emoji"></div>
+                    <div id="machineResultText" class="result-title"></div>
+                    <div id="machineResultDesc" class="result-desc"></div>
+                </div>
             </div>
-
-            <button id="machinePlayBtn" class="btn primary machine-main-btn">
-                Играть
-            </button>
-
-            <div id="machinePrizeStrip" class="machine-prize-strip"></div>
-
-            <!-- Ламповая подсказка про шансы -->
-            <div id="machineChancesHint" class="machine-hint">
-                Шансы считаются по редкости и составу автомата.
-                Реальные проценты могут чуть плавать из-за глобальных лимитов и рандома 💫
-            </div>
-
-            <!-- Новый блок статистики по автомату -->
-            <div id="machineStatsSummary" class="machine-stats-summary">
-                <!-- Заполняется из main.js -->
-            </div>
-
         </div>
     </div>
 

@@ -113,6 +113,15 @@ const machineResultEl       = document.getElementById("machineResult");
 const machineResultEmojiEl  = document.getElementById("machineResultEmoji");
 const machineResultTextEl   = document.getElementById("machineResultText");
 const machineStatsSummaryEl = document.getElementById("machineStatsSummary");
+const machineCarriageEl     = document.getElementById("machineCarriage");
+const carriageRopeEl        = document.getElementById("carriageRope");
+const machineClawEl         = document.getElementById("machineClaw");
+const clawJawLeftEl         = document.getElementById("clawJawLeft");
+const clawJawRightEl        = document.getElementById("clawJawRight");
+const clawPrizeEl           = document.getElementById("clawPrize");
+const glassPrizePileEl      = document.getElementById("glassPrizePile");
+const machineStatusEl       = document.getElementById("machineStatus");
+const joystickBallEl        = document.getElementById("joystickBall");
 
 // inventory модалки
 const inventoryModalEl              = document.getElementById("inventoryModal");
