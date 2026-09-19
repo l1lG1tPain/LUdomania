@@ -1629,7 +1629,7 @@ function renderMachines() {
             card.className = "machine-card";
             card.dataset.id = m.id;
 
-            const imgSrc = m.image || "public/assets/machine.png";
+            const imgSrc = m.image || "src/assets/machine.png";
 
             const baseChance = m.winChance || 0;
             const bonusChance = machineWinBonusMap[m.id] || 0;
@@ -1658,12 +1658,17 @@ function renderMachines() {
         machinesEl.appendChild(block);
     });
 
-    machinesEl.onclick = (e) => {
-        const card = e.target.closest(".machine-card");
-        if (!card) return;
-        const id = card.dataset.id;
+    machinesEl.removeEventListener("click", handleMachineCardClick);
+    machinesEl.addEventListener("click", handleMachineCardClick);
+}
+
+function handleMachineCardClick(e) {
+    const card = e.target.closest(".machine-card");
+    if (!card) return;
+    const id = card.dataset.id;
+    if (id) {
         openMachineOverlay(id);
-    };
+    }
 }
 
 function formatMoneyShort(value) {
