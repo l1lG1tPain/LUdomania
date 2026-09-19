@@ -493,14 +493,17 @@ function renderPrizeIcon(targetEl, prizeId, fallbackEmoji = "🎁") {
 // ==================== Клик-баблы (+N) ====================
 
 function spawnClickBubble(x, y, gain) {
+    const floatingTextsContainer = document.getElementById("floatingTextsContainer");
+    if (!floatingTextsContainer) return;
+
     const bubble = document.createElement("div");
-    bubble.className = "click-bubble";
-    bubble.textContent = `+${gain}`;
+    bubble.className = "floating-text";
+    bubble.textContent = `+${gain} LM`;
 
     bubble.style.left = `${x}px`;
     bubble.style.top  = `${y}px`;
 
-    document.body.appendChild(bubble);
+    floatingTextsContainer.appendChild(bubble);
 
     bubble.addEventListener("animationend", () => {
         bubble.remove();
@@ -1588,11 +1591,15 @@ function renderMachines() {
     machinesEl.innerHTML = "";
 
     const levelLabels = {
-        0: "⭐ Стартовые автоматы",
-        1: "📈 Уровень 1 — Улица",
-        2: "🎰 Уровень 2 — Казино",
-        3: "💎 Уровень 3 — VIP",
-        5: "🦈 Уровень 5 — Джекпоты",
+        0: "⭐ Стартовые",
+        1: "📈 Улица",
+        2: "🎰 Казино",
+        3: "💎 VIP",
+        5: "🦈 Джекпоты",
+        10: "🔮 Кибер-зона",
+        13: "🏛️ Хранилище",
+        16: "🌑 Чёрный рынок",
+        20: "∞ Сингулярность",
     };
 
     const levelsInUse = [...new Set(MACHINES.map(m => m.minLevel ?? 0))].sort((a, b) => a - b);
@@ -1609,55 +1616,45 @@ function renderMachines() {
         title.textContent = levelLabels[level] || `Уровень ${level}`;
         block.appendChild(title);
 
-        const grid = document.createElement("div");
-        grid.className = "machine-grid";
+        const scroll = document.createElement("div");
+        scroll.className = "machine-scroll";
 
         machinesAtLevel.forEach((m) => {
             const g = globalMachineStats[m.id] || {};
             const u = userMachineStats[m.id] || {};
 
-            const totalSpins = g.totalSpins || 0;
-            const userSpins  = u.spins      || 0;
-            const userPart   = uid ? ` • Твоих: ${userSpins}` : "";
+            const userSpins = u.spins || 0;
 
             const card = document.createElement("div");
-            card.className  = "machine-card";
+            card.className = "machine-card";
             card.dataset.id = m.id;
 
             const imgSrc = m.image || "public/assets/machine.png";
 
-            const baseChance  = m.winChance || 0;
+            const baseChance = m.winChance || 0;
             const bonusChance = machineWinBonusMap[m.id] || 0;
 
             let effectiveChance = baseChance + bonusChance;
             if (effectiveChance > 0.95) effectiveChance = 0.95;
-            if (effectiveChance < 0)    effectiveChance = 0;
+            if (effectiveChance < 0) effectiveChance = 0;
 
-            const basePct  = Math.round(baseChance * 100);
-            const bonusPct = Math.round(bonusChance * 100);
-            const effPct   = Math.round(effectiveChance * 100);
-
-            let chanceText;
-            if (bonusPct > 0) {
-                chanceText = `${effPct}% (база ${basePct}% +${bonusPct}% от коллекций)`;
-            } else {
-                chanceText = `${effPct}%`;
-            }
+            const effPct = Math.round(effectiveChance * 100);
+            const priceText = formatMoneyShort(m.price || 0);
 
             card.innerHTML = `
-                <div class="machine-image">
-                    <img src="${imgSrc}" alt="${m.name}">
+                <div class="machine-preview">
+                    <img src="${imgSrc}" alt="${m.name}" style="width:100%; height:100%; object-fit: contain;">
                 </div>
+                <div class="machine-chance">${effPct}%</div>
+                <div class="machine-price">${priceText}</div>
                 <div class="machine-name">${m.name}</div>
-                <div class="machine-meta">${m.price} LM / игра • доступен с ${m.minLevel}-го уровня</div>
-                <div class="machine-meta">Шанс выигрыша: ${chanceText}</div>
-                <div class="machine-meta">Всего игр: ${totalSpins}${userPart}</div>
+                <div class="machine-stats">${userSpins} игр</div>
             `;
 
-            grid.appendChild(card);
+            scroll.appendChild(card);
         });
 
-        block.appendChild(grid);
+        block.appendChild(scroll);
         machinesEl.appendChild(block);
     });
 
@@ -1667,6 +1664,13 @@ function renderMachines() {
         const id = card.dataset.id;
         openMachineOverlay(id);
     };
+}
+
+function formatMoneyShort(value) {
+    if (value < 10000) return value.toString();
+    if (value < 1000000) return (value / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+    if (value < 1000000000) return (value / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    return (value / 1000000000).toFixed(1).replace(/\.0$/, '') + 'B';
 }
 
 // ==================== Кэш глобальных счётчиков призов ====================
