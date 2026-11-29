@@ -1,85 +1,33 @@
 // src/leagueLogic.js
+// Лиги по MECHANICS §11: порог зависит только от нафармленных LM (totalEarned)
 
-// Границы лиг по уровню
-// можно потом легко менять / добавлять новые
 export const LEAGUES = [
-    {
-        id: "bronze",
-        name: "Бронза",
-        emoji: "🥉",
-        minLevel: 0,
-        maxLevel: 9,
-    },
-    {
-        id: "silver",
-        name: "Серебро",
-        emoji: "🥈",
-        minLevel: 10,
-        maxLevel: 24,
-    },
-    {
-        id: "gold",
-        name: "Золото",
-        emoji: "🥇",
-        minLevel: 25,
-        maxLevel: 49,
-    },
-    {
-        id: "platinum",
-        name: "Платина",
-        emoji: "💠",
-        minLevel: 50,
-        maxLevel: 99,
-    },
-    {
-        id: "diamond",
-        name: "Алмаз",
-        emoji: "💎",
-        minLevel: 100,
-        maxLevel: Infinity,
-    },
+    { id: "wood",     name: "Дерево",  min: 0,        color: "#b98a5a" },
+    { id: "bronze",   name: "Бронза",  min: 1000,     color: "#d9894a" },
+    { id: "silver",   name: "Серебро", min: 5000,     color: "#cfd8e3" },
+    { id: "gold",     name: "Золото",  min: 25000,    color: "#ffc83d" },
+    { id: "platinum", name: "Платина", min: 120000,   color: "#8fe3e0" },
+    { id: "sapphire", name: "Сапфир",  min: 400000,   color: "#4f8dff" },
+    { id: "ruby",     name: "Рубин",   min: 1200000,  color: "#ff4d6d" },
+    { id: "cyber",    name: "Кибер",   min: 4000000,  color: "#77fb46" },
+    { id: "absolute", name: "Абсолют", min: 15000000, color: "#fc47fd" },
+    { id: "legend",   name: "Легенда", min: 60000000, color: "#fff2a8" },
 ];
 
-/**
- * Возвращает объект лиги по уровню
- */
-export function getLeagueForLevel(level = 0) {
-    const lvl = Number.isFinite(level) ? level : 0;
+export function getLeague(totalEarned = 0) {
     let result = LEAGUES[0];
-
     for (const league of LEAGUES) {
-        if (lvl >= league.minLevel && lvl <= league.maxLevel) {
-            result = league;
-            break;
-        }
+        if (totalEarned >= league.min) result = league;
     }
     return result;
 }
 
-/**
- * Короткий текст для UI: "🥉 Бронза"
- */
-export function getLeagueLabel(level) {
-    const league = getLeagueForLevel(level);
-    return `${league.emoji} ${league.name}`;
-}
+/** Прогресс до следующей лиги (0..1) */
+export function getLeagueProgress(totalEarned = 0) {
+    const league = getLeague(totalEarned);
+    const nextLeague = LEAGUES[LEAGUES.indexOf(league) + 1] || null;
+    if (!nextLeague) return { league, progress: 1, nextLeague };
 
-/**
- * Прогресс внутри текущей лиги (0..1)
- * Можно использовать для отдельного прогресс-бара лиги.
- */
-export function getLeagueProgress(level) {
-    const league = getLeagueForLevel(level);
-    const nextLeague = LEAGUES.find(l => l.minLevel > league.minLevel);
-
-    if (!nextLeague) {
-        // последняя лига — всегда 1
-        return { league, progress: 1, nextLeague: null };
-    }
-
-    const span = nextLeague.minLevel - league.minLevel;
-    const offset = Math.max(0, level - league.minLevel);
-    const progress = Math.max(0, Math.min(1, offset / span));
-
-    return { league, progress, nextLeague };
+    const progress = (totalEarned - league.min) / (nextLeague.min - league.min);
+    return { league, progress: Math.max(0, Math.min(1, progress)), nextLeague };
 }

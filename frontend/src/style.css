@@ -6,19 +6,19 @@
 :root {
     /* === COLOR TOKENS (MECHANICS.md 1.1) === */
     /* Primary colors */
-    --bg: #050508;                  /* Application background, pixel-block shadows */
-    --surface: #0c0a12;             /* Cards, header, navbar */
-    --surface-2: #140f22;           /* Nested tiles, pockets, slots */
-    --border: #2b2040;              /* Default borders (3px) */
-    --primary: #9333ea;             /* Buttons, active tabs, accent border */
-    --primary-deep: #4a1d8a;        /* Pixel shadow for buttons and text */
-    --primary-light: #c084fc;       /* Values, icons, active navbar item */
-    --gold: #ffd52e;                /* LM, sums, winnings */
-    --text: #f4f1fa;                /* Main text */
-    --muted: #7d7694;               /* Captions (caps) */
-    --muted-2: #5c5474;             /* Tertiary text */
-    --success: #00ff66;             /* Mint green for success, online dot */
-    --danger: #ff3333;              /* Red for mines, sell all, errors */
+    --bg: #060a1f;                  /* Application background, pixel-block shadows */
+    --surface: #101a40;             /* Cards, header, navbar */
+    --surface-2: #0b1233;           /* Nested tiles, pockets, slots */
+    --border: #26357a;              /* Default borders (3px) */
+    --primary: #da3b8b;             /* Buttons, active tabs, accent border */
+    --primary-deep: #ab085b;        /* Pixel shadow for buttons and text */
+    --primary-light: #ff86c4;       /* Values, icons, active navbar item */
+    --gold: #ffc83d;                /* LM, sums, winnings */
+    --text: #f3f6ff;                /* Main text */
+    --muted: #a3b0e0;               /* Captions (caps) */
+    --muted-2: #6f7bb0;             /* Tertiary text */
+    --success: #77fb46;             /* Mint green for success, online dot */
+    --danger: #ff3b4e;              /* Red for mines, sell all, errors */
     
     /* Rarity colors (MECHANICS.md 1.1 - Редкости) */
     --rarity-common: #b0bec5;       /* Light gray */
@@ -26,6 +26,13 @@
     --rarity-epic: #ba68c8;         /* Purple */
     --rarity-legendary: #ffca28;    /* Gold */
     --rarity-mythical: #e91e63;     /* Bright pink */
+
+    --wine: #26357a;
+    --neon: #fc47fd;
+    --lime: #77fb46;
+    --shark: #3573bf;
+    --line: rgba(255, 255, 255, .08);
+    --nav-h: 68px;
 }
 
 * {
@@ -195,10 +202,10 @@ h6 { font-size: 7px; }
 @keyframes lmGlow {
     /* пульсация фиолетового свечения, 2.4s ease-in-out infinite */
     0%, 100% {
-        box-shadow: 0 0 10px rgba(147, 51, 234, 0.4);
+        box-shadow: 0 0 10px rgba(218, 59, 139, 0.4);
     }
     50% {
-        box-shadow: 0 0 20px rgba(147, 51, 234, 0.8);
+        box-shadow: 0 0 20px rgba(218, 59, 139, 0.8);
     }
 }
 
@@ -474,7 +481,7 @@ button:disabled {
 
 .level-progress-bar {
     height: 12px;
-    background: linear-gradient(90deg, #9333ea, #a855f7, #c084fc);
+    background: linear-gradient(90deg, var(--primary), var(--neon), var(--primary-light));
     border: 2px solid var(--border);
     border-radius: 0;
     width: 100%;
@@ -519,7 +526,7 @@ button:disabled {
     width: 320px;
     height: 320px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(147, 51, 234, 0.3) 0%, rgba(147, 51, 234, 0) 70%);
+    background: radial-gradient(circle, rgba(218, 59, 139, 0.3) 0%, rgba(218, 59, 139, 0) 70%);
     animation: lmGlow 2.4s ease-in-out infinite;
     pointer-events: none;
 }
@@ -527,7 +534,7 @@ button:disabled {
 .big-click {
     width: 276px;
     height: 276px;
-    filter: drop-shadow(6px 8px 0 #4a1d8a);
+    filter: drop-shadow(6px 8px 0 var(--primary-deep));
     animation: lmBob 3s ease-in-out infinite;
     cursor: pointer;
     transition: none;
@@ -749,7 +756,7 @@ button:disabled {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(5, 5, 8, 0.9);
+    background: rgba(6, 10, 31, 0.9);
     display: none;
     align-items: center;
     justify-content: center;
@@ -951,7 +958,7 @@ button:disabled {
 
 .slot-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #9333ea, #c084fc);
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
     width: 0%;
     transition: width 0.3s ease-out;
 }
@@ -1084,7 +1091,7 @@ button:disabled {
 /* === INVENTORY CARDS (per design) === */
 
 .inv-card {
-    background: #0c0a12;
+    background: var(--surface);
     border: 3px solid #888;
     box-shadow: 4px 4px 0 #000;
     cursor: pointer;
@@ -1113,12 +1120,12 @@ button:disabled {
     top: 0;
     right: 0;
     padding: 2px 5px;
-    background: #050508;
-    border-left: 2px solid #2b2040;
-    border-bottom: 2px solid #2b2040;
+    background: var(--bg);
+    border-left: 2px solid var(--border);
+    border-bottom: 2px solid var(--border);
     font-family: 'Press Start 2P', monospace;
     font-size: 7px;
-    color: #c084fc;
+    color: var(--primary-light);
 }
 
 .inv-card-bottom {
@@ -1136,7 +1143,7 @@ button:disabled {
 .inv-card-value {
     font-family: 'Press Start 2P', monospace;
     font-size: 7px;
-    color: #ffd52e;
+    color: var(--gold);
 }
 
 /* === MACHINES/GAMES (MECHANICS.md 8) === */
@@ -1357,7 +1364,7 @@ button:disabled {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(5, 5, 8, 0.9);
+    background: rgba(6, 10, 31, 0.9);
     display: none;
     align-items: center;
     justify-content: center;
@@ -1460,7 +1467,7 @@ button:disabled {
 .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    background-color: #3d2a5c;
+    background-color: var(--wine);
 }
 
 /* === PROFILE (MECHANICS.md 13) === */
@@ -1569,7 +1576,7 @@ button:disabled {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(5, 5, 8, 0.95);
+    background: rgba(6, 10, 31, 0.95);
     display: none !important;
     align-items: center;
     justify-content: center;
@@ -1749,7 +1756,7 @@ button:disabled {
 
 .mines-cell {
     aspect-ratio: 1;
-    background: rgba(147, 51, 234, 0.2);
+    background: rgba(218, 59, 139, 0.2);
     border: 2px solid var(--primary);
     border-radius: 0;
     font-size: 20px;
@@ -1770,7 +1777,7 @@ button:disabled {
 }
 
 .mines-cell.safe {
-    background: rgba(147, 51, 234, 0.22);
+    background: rgba(218, 59, 139, 0.22);
 }
 
 .mines-cell.revealed {
@@ -1829,7 +1836,7 @@ button:disabled {
     left: 0;
     right: 0;
     bottom: 0;
-    background: #050508;
+    background: var(--bg);
     display: none !important;
     align-items: center;
     justify-content: center;
@@ -1847,7 +1854,7 @@ button:disabled {
 }
 
 .machine-cabinet {
-    background: linear-gradient(180deg, #1b1330 0%, #0c0a12 100%);
+    background: linear-gradient(180deg, #1b1330 0%, var(--surface) 100%);
     border: 4px solid var(--border);
     box-shadow: 8px 8px 0 #000;
     padding: 10px;
@@ -2008,7 +2015,7 @@ button:disabled {
     justify-content: center;
     gap: 8px;
     padding: 8px 10px;
-    background: #050508;
+    background: var(--bg);
     border: 3px solid var(--primary);
     text-align: center;
 }
@@ -2032,7 +2039,7 @@ button:disabled {
 .machine-glass {
     position: relative;
     height: 230px;
-    background: radial-gradient(80% 70% at 50% 20%, rgba(147, 51, 234, 0.22), rgba(5, 5, 8, 0.95));
+    background: radial-gradient(80% 70% at 50% 20%, rgba(218, 59, 139, 0.22), rgba(6, 10, 31, 0.95));
     border: 4px solid var(--surface-2);
     overflow: hidden;
     display: flex;
@@ -2159,7 +2166,7 @@ button:disabled {
     width: 64px;
     height: 74px;
     border: 3px dashed var(--primary);
-    background: rgba(147, 51, 234, 0.12);
+    background: rgba(218, 59, 139, 0.12);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -2219,7 +2226,7 @@ button:disabled {
 .panel-slot {
     width: 46px;
     height: 30px;
-    background: #050508;
+    background: var(--bg);
     border: 3px solid var(--border);
     display: flex;
     align-items: center;
@@ -2280,9 +2287,9 @@ button:disabled {
     top: 8px;
     left: 8px;
     padding: 6px 12px;
-    background: #0c0a12;
-    border: 3px solid #9333ea;
-    color: #c084fc;
+    background: var(--surface);
+    border: 3px solid var(--primary);
+    color: var(--primary-light);
     font-family: 'Press Start 2P', monospace;
     font-size: 8px;
     cursor: pointer;
@@ -2318,7 +2325,7 @@ button:disabled {
 .result-bg {
     position: absolute;
     inset: 0;
-    background: rgba(5, 5, 8, 0.9);
+    background: rgba(6, 10, 31, 0.9);
 }
 
 .result-card {
@@ -2529,7 +2536,7 @@ button:disabled {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(5, 5, 8, 0.9);
+    background: rgba(6, 10, 31, 0.9);
     display: none !important;
     align-items: center;
     justify-content: center;
@@ -2785,7 +2792,7 @@ button:disabled {
 
 .profile-league-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #9333ea, #c084fc);
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
     width: 0%;
     transition: width 0.3s ease-out;
 }
@@ -2980,7 +2987,7 @@ button:disabled {
 
 .leaderboard-row.current {
     border-color: var(--primary);
-    background: rgba(147, 51, 234, 0.18);
+    background: rgba(218, 59, 139, 0.18);
 }
 
 .pl-col-name, .pl-row-name {
@@ -3012,8 +3019,8 @@ button:disabled {
     grid-template-columns: 3fr 2fr 30px;
     gap: 8px;
     padding: 8px;
-    background: #2b2040;
-    border: 2px solid #2b2040;
+    background: var(--border);
+    border: 2px solid var(--border);
     font-family: 'Press Start 2P', monospace;
     font-size: 7px;
     color: #a79ec7;
@@ -3039,7 +3046,7 @@ button:disabled {
 
 .leaderboard-row.current {
     border-color: var(--primary);
-    background: rgba(147, 51, 234, 0.18);
+    background: rgba(218, 59, 139, 0.18);
 }
 
 .lb-col-name, .lb-row-name {
@@ -3050,7 +3057,7 @@ button:disabled {
 }
 
 .lb-col-metric, .lb-row-metric {
-    color: #ffd52e;
+    color: var(--gold);
     font-weight: 700;
     text-align: right;
 }
@@ -3146,8 +3153,8 @@ button:disabled {
 }
 
 .pip.locked {
-    background: #0a0812;
-    border-color: #1a0e1e;
+    background: var(--bg);
+    border-color: var(--surface-2);
 }
 
 .shop-level-info {
@@ -3319,7 +3326,7 @@ button:disabled {
 .league-item.current {
     border-color: var(--primary);
     border-width: 3px;
-    background: rgba(147, 51, 234, 0.1);
+    background: rgba(218, 59, 139, 0.1);
 }
 
 .league-icon {
@@ -3371,7 +3378,7 @@ button:disabled {
 .level-item.current {
     border-color: var(--primary);
     border-width: 3px;
-    background: rgba(147, 51, 234, 0.1);
+    background: rgba(218, 59, 139, 0.1);
 }
 
 .level-item-header {
@@ -3422,3 +3429,439 @@ button:disabled {
     color: var(--success);
     margin-top: 4px;
 }
+
+/* =====================================================================
+   «НЕОНОВОЕ КАЗИНО» — форма и палитра под новую иконку.
+   Идёт последним слоем и перекрывает пиксельную форму выше.
+   ===================================================================== */
+
+html, body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+body {
+    min-height: 100dvh;
+    background:
+        radial-gradient(60% 45% at 0% 0%, rgba(252, 71, 253, .22), transparent 70%),
+        radial-gradient(55% 40% at 100% 100%, rgba(119, 251, 70, .14), transparent 70%),
+        var(--bg);
+    background-attachment: fixed;
+}
+
+img { image-rendering: auto; }
+.big-click, .prize-icon-img, .level-machine img, .machine-image img { image-rendering: pixelated; }
+
+button { font-family: inherit; color: inherit; }
+
+.icon { width: 1.25em; height: 1.25em; vertical-align: -.22em; flex: none; }
+
+#app { padding: 0 10px calc(var(--nav-h) + env(safe-area-inset-bottom) + 24px); max-width: 430px; }
+
+/* Press Start 2P — только суммы, вывеска и уровень */
+h1, h2, h3, h4, h5, h6,
+.section-title, .profile-subtitle, .modal-title, .bonuses-title, .shop-banner-title {
+    font-family: inherit;
+    font-weight: 800;
+    text-transform: none;
+    letter-spacing: .2px;
+    text-shadow: none;
+}
+
+/* Крупные читаемые подписи вместо 6–7px */
+.farm-stat-label, .nav-label, .shop-stat-label, .shop-banner-desc, .level-hint,
+.level-progress-label, .shop-current-value, .shop-card-desc, .shop-level-info,
+.league-threshold, .level-stat, .level-status, .level-machine-meta, .mini-game-desc,
+.mini-game-bet, .profile-id, .rating-label, .rating-sub, .profile-hint,
+.profile-stat-card .label {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+/* --- карточки --- */
+.app-header, .farm-stat-card, .level-progress-container, .shop-banner, .active-bonuses-section,
+.mini-game-card, .machine-card, .inv-card, .collection-card, .profile-page-main-card,
+.profile-rating-card, .profile-stat-card, .profile-leaderboard, .shop-card, .modal-container,
+.modal-card, .game-modal, .inventory-modal-dialog, .machine-shell, .current-league-card,
+.league-item, .level-item, .inventory-slot-info, .inventory-cost-row, .about-card {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .35);
+}
+
+/* --- кнопки --- */
+.btn, .side-btn, .dice-adj, .shop-buy-btn {
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 800;
+    transition: transform .1s;
+}
+
+.btn.primary, .shop-buy-btn {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 48%),
+        linear-gradient(180deg, var(--primary), var(--primary-deep));
+    box-shadow: 0 4px 14px rgba(218, 59, 139, .4);
+    color: #fff;
+}
+
+.btn:active, .side-btn:active, .dice-adj:active, .shop-buy-btn:active { transform: scale(.97); }
+
+/* --- шапка --- */
+.app-header { margin-top: calc(8px + env(safe-area-inset-top)); padding: 10px 12px; gap: 8px; }
+.profile-left { min-width: 0; flex: 1; }
+.profile-text { min-width: 0; }
+.profile-name, .profile-id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-avatar { position: relative; border-radius: 50%; flex: none; }
+.profile-avatar img { border-radius: 50%; width: 100%; height: 100%; object-fit: cover; }
+.profile-right { flex: none; }
+.header-level { border-radius: 10px; cursor: pointer; font-family: 'Press Start 2P', monospace; font-size: 8px; box-shadow: 0 0 14px rgba(252, 71, 253, .35); }
+
+/* --- фарм --- */
+#pageFarm.active {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 104px);
+}
+.farm-top-stats { margin: 12px 0; }
+.farm-stat-card { min-width: 0; }
+.farm-stat-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.level-progress-container { padding: 10px 12px; margin: 0; }
+.level-progress-label { display: flex; justify-content: space-between; gap: 8px; }
+.level-track { height: 12px; margin-top: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.level-track .level-progress-bar {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 99px;
+    box-shadow: 0 0 12px var(--neon);
+    background: linear-gradient(90deg, var(--primary-deep), var(--primary), var(--neon));
+    transition: width .25s ease-out;
+}
+.level-track .level-progress-bar::after { display: none; }
+.big-click-area { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; min-height: 220px; margin: 8px 0; touch-action: manipulation; }
+.big-click { width: min(64vw, 260px, 34dvh); height: auto; filter: drop-shadow(0 10px 26px rgba(252, 71, 253, .45)); }
+.coin-glow { background: radial-gradient(circle, rgba(252, 71, 253, .28), transparent 68%); }
+.click-info { margin: 4px 0 8px; text-shadow: 0 0 12px rgba(255, 200, 61, .5); }
+.floating-text { transform: translate(-50%, -50%); text-shadow: 0 2px 0 var(--primary-deep), 0 0 12px var(--neon); }
+.shop-banner { margin-top: 8px; border-color: rgba(252, 71, 253, .5); box-shadow: 0 0 18px rgba(252, 71, 253, .25); gap: 8px; }
+.shop-banner-text { min-width: 0; }
+.shop-banner-stats { gap: 6px; }
+.shop-stat { border-radius: 10px; background: var(--surface-2); }
+
+/* --- игры --- */
+.mini-games-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mini-game-card { min-width: 0; padding: 12px 6px; text-align: center; cursor: pointer; }
+.mini-game-icon { color: var(--primary-light); font-size: 30px; filter: drop-shadow(0 0 10px rgba(252, 71, 253, .55)); }
+.machine-image { border-radius: 12px; overflow: hidden; }
+
+/* --- инвентарь --- */
+#inventory.inventory-grid { display: block; }
+.inventory-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.inventory-tab { flex: 1; border-radius: 12px; }
+.inventory-slot-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; }
+.slot-free-link { border: 0; background: none; color: var(--primary-light); font-size: 11px; cursor: pointer; padding: 0; }
+.slot-progress { border-radius: 99px; overflow: hidden; }
+
+/* --- магазин --- */
+.shop-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 14px; }
+.shop-card-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--surface-2); color: var(--primary-light); font-size: 20px; }
+.shop-buy-btn { grid-column: 1 / -1; width: 100%; min-height: 44px; }
+.shop-buy-btn.poor { opacity: .5; box-shadow: none; }
+.shop-buy-btn:disabled { background: var(--wine); box-shadow: none; color: var(--muted); }
+.pip-container { display: flex; gap: 3px; }
+.pip { flex: 1; width: auto; height: 8px; border-radius: 4px; }
+.pip.purchased { background: var(--primary-light); }
+.pip.available { background: var(--wine); }
+.pip.locked { background: #070c24; }
+
+/* --- профиль --- */
+.profile-rating-grid { grid-template-columns: 1fr; }
+.profile-lvl-badge { border-radius: 10px; }
+.profile-league-chip { border-radius: 99px; cursor: pointer; }
+.profile-league-progress-bar { border-radius: 99px; overflow: hidden; }
+.profile-shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.profile-shortcuts button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-weight: 600; font-size: 12px; cursor: pointer; }
+.profile-shortcuts .icon { font-size: 20px; color: var(--primary-light); }
+#profileLeaderboard { scroll-margin-top: 12px; }
+
+.about-card { margin-top: 12px; padding: 14px; }
+.about-head { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.about-logo { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+.about-name { font-weight: 800; }
+.about-sub { color: var(--muted); font-size: 12px; margin-bottom: 0; }
+.about-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; margin-top: 12px; }
+.about-row a { display: flex; flex-direction: column; align-items: center; gap: 4px; color: inherit; text-decoration: none; font-size: 11px; font-weight: 600; }
+.about-row img { width: 52px; height: 52px; border-radius: 14px; pointer-events: none; }
+
+/* --- лиги и уровни --- */
+.modal-overlay { padding: 12px; background: rgba(4, 7, 22, .86); }
+.modal-container { width: 100%; max-width: 400px; max-height: 86dvh; overscroll-behavior: contain; }
+.modal-container .modal-close { position: absolute; top: 10px; right: 10px; }
+.league-emoji { font-size: 56px; text-align: center; }
+.league-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; box-shadow: none; }
+.league-item.current, .level-item.current { border: 1px solid var(--primary); box-shadow: 0 0 18px rgba(218, 59, 139, .45); }
+.league-icon { font-size: 24px; }
+.level-item { box-shadow: none; }
+.level-item.future { opacity: .72; }
+.level-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.level-stat-value { display: block; }
+.level-machines { display: flex; gap: 8px; overflow-x: auto; }
+.level-machine { flex: 0 0 108px; font-size: 11px; text-align: center; }
+.level-machine img { width: 72px; height: 72px; object-fit: contain; }
+.level-machines-empty { color: var(--muted); font-size: 11px; }
+
+/* --- нижнее меню --- */
+.bottom-nav {
+    max-width: 430px;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding: 0 4px env(safe-area-inset-bottom);
+    border: 0;
+    border-top: 1px solid rgba(252, 71, 253, .35);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, .45);
+}
+.nav-item { min-width: 0; }
+.nav-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 30px; border-radius: 99px; font-size: 19px; }
+.nav-icon .icon { width: 24px; height: 24px; }
+.nav-item.active { color: var(--text); }
+.nav-item.active .nav-icon { background: rgba(252, 71, 253, .22); box-shadow: 0 0 18px rgba(252, 71, 253, .5); }
+
+/* --- вход и лоадер --- */
+.auth-screen { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(6, 10, 31, .94); }
+.auth-screen .auth-block { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 300px; min-height: 0; }
+.auth-logo { width: 120px; border-radius: 28px; box-shadow: 0 0 30px rgba(252, 71, 253, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Press Start 2P остаётся только у LM-сумм, вывески и уровня */
+.profile-name, .profile-name-big, .rank-title-text, .farm-stat-label, .mini-game-name,
+.shop-card-name, .league-name, .league-item-name, .collection-name, .inventory-tab,
+.leaderboard-tab, .profile-league-chip, .rating-chip, .game-modal h2, .bet-input,
+.side-btn, .btn, .shop-buy-btn, .cost-label, .collection-bonus, .level-machine,
+.profile-league-progress-text, .league-progress-label, .toast {
+    font-family: inherit;
+    font-weight: 700;
+    text-shadow: none;
+}
+.profile-name-big { overflow-wrap: anywhere; }
+.btn, .shop-buy-btn, .side-btn { font-size: 13px; }
+.profile-league-chip, .rating-chip, .collection-bonus, .profile-league-progress-text,
+.league-progress-label, .cost-label, .inventory-tab, .level-machine, .level-machine-meta { font-size: 11px; }
+.level-machine, .level-machine-meta { color: var(--text); }
+.level-stat-value { font-size: 12px; color: var(--gold); }
+
+.profile-shortcuts button, .header-level, .slot-free-link { box-shadow: none; }
+.slot-free-link { background: none; border: 0; text-decoration: none; }
+.toast { border: 1px solid var(--neon); border-radius: 12px; }
+
+/* крестик остаётся на виду при прокрутке списка */
+.modal-container .modal-close { position: sticky; top: 0; float: right; z-index: 2; border-radius: 10px; }
+.modal-close { border-radius: 10px; }
+
+/* =====================================================================
+   Цвета с иконки: лаймово-жёлтый и фиолетовый неон по краям,
+   красный рычаг, синяя акула, золотая вывеска
+   ===================================================================== */
+:root {
+    --violet: #8b2cff;
+    --yellow: #ffe83d;
+    --red: #ff3b4e;
+    --rim: conic-gradient(from var(--spin, 0deg), var(--lime), var(--yellow), var(--neon), var(--violet), var(--shark), var(--lime));
+}
+@property --spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes rimSpin { to { --spin: 360deg; } }
+@keyframes shine { 0%, 60% { transform: translateX(-130%) skewX(-20deg); } 100% { transform: translateX(260%) skewX(-20deg); } }
+@keyframes aurora { 50% { transform: translate3d(0, -3%, 0) scale(1.12); } }
+
+body { background: var(--bg); }
+body::before {
+    content: "";
+    position: fixed;
+    inset: -10%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(45% 35% at 5% 8%, rgba(119, 251, 70, .34), transparent 70%),
+        radial-gradient(45% 35% at 98% 22%, rgba(139, 44, 255, .42), transparent 70%),
+        radial-gradient(50% 35% at 0% 82%, rgba(252, 71, 253, .30), transparent 70%),
+        radial-gradient(45% 32% at 100% 96%, rgba(119, 251, 70, .30), transparent 70%);
+    animation: aurora 9s ease-in-out infinite;
+}
+
+/* стекло на карточках, чтобы свечение просвечивало */
+.app-header, .farm-stat-card, .level-progress-container, .mini-game-card, .shop-card,
+.profile-stat-card, .about-card, .profile-shortcuts button, .bottom-nav {
+    background: rgba(16, 26, 64, .72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+/* бегущая радужная рамка — на главном */
+.app-header, .shop-banner, .current-league-card, .machine-shell, .game-modal {
+    border: 2px solid transparent;
+    background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--rim) border-box;
+    animation: rimSpin 6s linear infinite;
+}
+
+/* фарм: три разных акцента */
+.farm-stat-card:nth-child(1) { border-color: rgba(119, 251, 70, .55); box-shadow: 0 0 16px rgba(119, 251, 70, .22); }
+.farm-stat-card:nth-child(2) { border-color: rgba(252, 71, 253, .55); box-shadow: 0 0 16px rgba(252, 71, 253, .22); }
+.farm-stat-card:nth-child(3) { border-color: rgba(255, 200, 61, .55); box-shadow: 0 0 16px rgba(255, 200, 61, .22); }
+.farm-stat-card:nth-child(1) .farm-stat-value { color: var(--lime); }
+.farm-stat-card:nth-child(2) .farm-stat-value { color: #ff9bff; }
+
+.level-track .level-progress-bar { background: linear-gradient(90deg, var(--neon), var(--yellow), var(--lime)); box-shadow: 0 0 14px var(--lime); }
+.level-progress-label .value { color: var(--lime); }
+.big-click { filter: drop-shadow(-10px 0 28px rgba(119, 251, 70, .45)) drop-shadow(10px 6px 28px rgba(252, 71, 253, .55)); }
+.coin-glow { background: conic-gradient(from var(--spin), rgba(119, 251, 70, .35), rgba(255, 232, 61, .2), rgba(252, 71, 253, .35), rgba(139, 44, 255, .3), rgba(119, 251, 70, .35)); filter: blur(30px); animation: rimSpin 8s linear infinite; }
+.floating-text:nth-child(even) { color: var(--lime); }
+.click-info { color: var(--lime); text-shadow: 0 0 14px rgba(119, 251, 70, .65); }
+
+/* игры: у каждой свой цвет */
+.mini-game-card { --accent: var(--lime); border-color: color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent); }
+#openMines { --accent: var(--red); }
+#openDice { --accent: var(--violet); }
+.mini-game-icon { color: var(--accent); filter: drop-shadow(0 0 10px var(--accent)); }
+
+/* покупка — лаймовая, с бликом */
+.btn.primary, .shop-buy-btn { position: relative; overflow: hidden; }
+.shop-buy-btn, .machine-main-btn {
+    background: linear-gradient(180deg, #b6ff6a, #46d62a);
+    box-shadow: 0 4px 18px rgba(119, 251, 70, .45);
+    color: #10280a;
+}
+.btn.primary::after, .shop-buy-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+    animation: shine 3.4s ease-in-out infinite;
+}
+.shop-buy-btn.poor::after, .shop-buy-btn:disabled::after { display: none; }
+.pip.purchased { background: var(--lime); box-shadow: 0 0 8px rgba(119, 251, 70, .7); }
+.shop-card:nth-child(2) .shop-card-icon { color: var(--yellow); }
+.shop-card:nth-child(3) .shop-card-icon { color: var(--lime); }
+.slot-progress-fill { background: linear-gradient(90deg, var(--yellow), var(--lime)); }
+
+.section-title .icon, .profile-subtitle .icon { color: var(--lime); filter: drop-shadow(0 0 6px var(--lime)); }
+.profile-shortcuts button:nth-child(1) .icon { color: var(--gold); }
+.profile-shortcuts button:nth-child(2) .icon { color: var(--lime); }
+.nav-item.active .nav-icon { color: #10280a; background: linear-gradient(135deg, var(--lime), var(--yellow)); box-shadow: 0 0 20px rgba(119, 251, 70, .65); }
+.nav-item.active .nav-label { color: var(--lime); }
+.splash-bar span { background: linear-gradient(90deg, var(--lime), var(--neon)); }
+body { background: transparent; }
+.btn.shop-buy-btn:not(:disabled), .btn.machine-main-btn:not(:disabled) {
+    background: linear-gradient(180deg, #b6ff6a, #46d62a);
+    box-shadow: 0 4px 18px rgba(119, 251, 70, .45);
+    color: #10280a;
+}
+.btn.shop-buy-btn.poor { box-shadow: none; }
+
+/* =====================================================================
+   Синий фон и матовое стекло
+   ===================================================================== */
+html { background: radial-gradient(120% 80% at 50% 0%, #16256b, #0a1130 55%, var(--bg)) fixed, var(--bg); min-height: 100%; }
+
+.app-header, .shop-banner, .current-league-card, .machine-shell, .game-modal {
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .02)) padding-box,
+        linear-gradient(rgba(16, 26, 64, .62), rgba(16, 26, 64, .62)) padding-box,
+        var(--rim) border-box;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.farm-stat-card, .level-progress-container, .active-bonuses-section, .mini-game-card, .machine-card,
+.inv-card, .collection-card, .profile-page-main-card, .profile-rating-card, .profile-stat-card,
+.profile-leaderboard, .shop-card, .modal-container, .modal-card, .inventory-modal-dialog,
+.league-item, .level-item, .inventory-slot-info, .inventory-cost-row, .about-card,
+.profile-shortcuts button, .bottom-nav {
+    background: linear-gradient(160deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .045) 40%, rgba(120, 150, 255, .07));
+    border-color: rgba(255, 255, 255, .16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 28px rgba(2, 4, 18, .45);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+/* всплывающие окна и меню плотнее, чтобы текст читался */
+.modal-container, .modal-card, .inventory-modal-dialog, .bottom-nav { background-color: rgba(16, 26, 64, .82); }
+
+.farm-stat-card:nth-child(1) { border-color: rgba(119, 251, 70, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 18px rgba(119, 251, 70, .25); }
+.farm-stat-card:nth-child(2) { border-color: rgba(252, 71, 253, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 18px rgba(252, 71, 253, .25); }
+.farm-stat-card:nth-child(3) { border-color: rgba(255, 200, 61, .55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 18px rgba(255, 200, 61, .25); }
+.mini-game-card { border-color: color-mix(in srgb, var(--accent) 60%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent); }
+.league-item.current, .level-item.current { border-color: var(--lime); box-shadow: 0 0 18px rgba(119, 251, 70, .4); }
+.shop-stat, .shop-card-icon { background: rgba(255, 255, 255, .08); }
+
+/* радуга только по рамке: маска вырезает середину, стекло остаётся чистым */
+.app-header, .shop-banner, .current-league-card, .machine-shell, .game-modal {
+    position: relative;
+    border: 0;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04) 45%, rgba(120, 150, 255, .08)), rgba(16, 26, 64, .62);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 10px 28px rgba(2, 4, 18, .45);
+    animation: none;
+}
+.app-header::before, .shop-banner::before, .current-league-card::before, .machine-shell::before, .game-modal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: var(--rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: rimSpin 6s linear infinite;
+}
+
+/* =====================================================================
+   Спокойный слой: нейтральное стекло, один главный акцент, без радуг
+   ===================================================================== */
+html { background: linear-gradient(180deg, #111c48, #0a1130 45%, var(--bg)) fixed, var(--bg); }
+body::before {
+    background:
+        radial-gradient(55% 35% at 0% 0%, rgba(119, 251, 70, .10), transparent 70%),
+        radial-gradient(55% 35% at 100% 15%, rgba(139, 44, 255, .18), transparent 70%),
+        radial-gradient(60% 35% at 50% 105%, rgba(218, 59, 139, .12), transparent 70%);
+    animation: none;
+}
+
+.app-header::before, .shop-banner::before, .current-league-card::before, .machine-shell::before, .game-modal::before { display: none; }
+
+.app-header, .shop-banner, .current-league-card, .machine-shell, .game-modal,
+.farm-stat-card, .farm-stat-card:nth-child(n), .level-progress-container, .active-bonuses-section,
+.mini-game-card, .machine-card, .inv-card, .collection-card, .profile-page-main-card,
+.profile-rating-card, .profile-stat-card, .profile-leaderboard, .shop-card, .modal-container,
+.modal-card, .inventory-modal-dialog, .league-item, .level-item, .inventory-slot-info,
+.inventory-cost-row, .about-card, .profile-shortcuts button {
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 8px 24px rgba(2, 4, 18, .35);
+}
+.modal-container, .modal-card, .inventory-modal-dialog, .machine-shell, .game-modal { background: rgba(18, 27, 62, .88); }
+.bottom-nav { background: rgba(14, 21, 52, .78); border-top: 1px solid rgba(255, 255, 255, .10); }
+.league-item.current, .level-item.current { border-color: rgba(119, 251, 70, .7); box-shadow: none; }
+
+.big-click { filter: drop-shadow(0 14px 30px rgba(255, 200, 61, .28)); }
+.coin-glow { background: radial-gradient(circle, rgba(139, 44, 255, .22), transparent 68%); filter: none; animation: none; }
+.level-track .level-progress-bar { background: var(--lime); box-shadow: none; }
+.slot-progress-fill, .profile-league-progress-fill, .league-progress-fill { background: var(--lime); }
+.floating-text, .floating-text:nth-child(even) { color: var(--gold); text-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.click-info { color: var(--text); text-shadow: none; }
+.mini-game-icon, .section-title .icon, .profile-subtitle .icon { filter: none; }
+
+.btn.primary::after, .shop-buy-btn::after { display: none; }
+.btn.primary { background: var(--primary); box-shadow: none; }
+.btn.shop-buy-btn:not(:disabled), .btn.machine-main-btn:not(:disabled) { background: var(--lime); box-shadow: none; color: #0c2406; }
+.btn.shop-buy-btn.poor { opacity: .45; }
+.nav-item.active .nav-icon { background: var(--lime); box-shadow: none; }
+.header-level, .shop-stat { box-shadow: none; }
+.header-balance, .shop-stat { border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .06); border-radius: 10px; box-shadow: none; }
+.pip.purchased { box-shadow: none; }

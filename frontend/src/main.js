@@ -6,6 +6,8 @@ import './local-dev.js';
 import { auth, db } from "./firebase.js";
 import { signInWithCustomToken, onAuthStateChanged } from "firebase/auth";
 import { isMockAuthed, getMockUser } from './local-dev.js';
+import { getShopItem, getUpgradeCounts, getPurchasePatch, getLuck, getSlotsTotal } from './shopLogic.js';
+import { renderLeagues, renderLevels } from './progressView.js';
 import {
     doc,
     getDoc,
@@ -43,7 +45,7 @@ import {
     renderOpenedCollections,
 } from "./profileLogic.js";
 
-import { getLeagueForLevel } from "./leagueLogic.js";
+import { getLeague, LEAGUES } from "./leagueLogic.js";
 import { initProfileLeaderboards } from "./leaderboardLogic.js";
 import { getCollectorRank } from "./ranksLogic.js";
 
@@ -61,7 +63,6 @@ import { initDice }     from "./games/dice.js";
 
 // Авторизация
 const loginBtn = document.getElementById("login");
-const authBlockEl = document.querySelector(".auth-block");
 
 // Профильный хедер
 const profileAvatarEl = document.getElementById("profileAvatar");
@@ -71,13 +72,15 @@ const headerBalanceEl = document.getElementById("headerBalance");
 const headerLevelEl   = document.getElementById("headerLevel");
 
 // Статистика FARM
-const balanceEl        = document.getElementById("balance");
-const clickPowerEl     = document.getElementById("clickPower");
-const totalClicksEl    = document.getElementById("totalClicks");
-const playerLevelEl    = document.getElementById("playerLevel");
-const levelProgressBar = document.getElementById("levelProgressBar");
-const multiplierEl     = document.getElementById("multiplier");
-const levelHintEl      = document.getElementById("levelHint");
+const playerLevelEl       = document.getElementById("playerLevel");
+const levelProgressBar    = document.getElementById("levelProgressBar");
+const levelHintEl         = document.getElementById("levelHint");
+const farmClickPowerEl    = document.getElementById("farmClickPower");
+const farmTotalClicksEl   = document.getElementById("farmTotalClicks");
+const farmLeagueEl        = document.getElementById("farmLeague");
+const clickPowerDisplayEl = document.getElementById("clickPowerDisplay");
+const floatingTextsEl     = document.getElementById("floatingTextsContainer");
+const authScreenEl        = document.getElementById("authScreen");
 
 // Визуал, завязанный на лигу
 const bigClickImg                  = document.getElementById("bigClick");
@@ -87,8 +90,6 @@ const profileLeagueProgressFillEl = document.getElementById("profileLeagueProgre
 
 // Игровые элементы
 const bigClickArea  = document.getElementById("bigClickArea");
-const upgradeBtn    = document.getElementById("upgradeBtn");
-const upgradeCostEl = document.getElementById("upgradeCost");
 
 // Mini-games / Inventory
 const machinesEl  = document.getElementById("machines");
@@ -99,6 +100,7 @@ const inventoryTabAllBtn         = document.getElementById("inventoryTabAll");
 const inventoryTabCollectionsBtn = document.getElementById("inventoryTabCollections");
 const inventoryAllViewEl         = document.getElementById("inventoryAll");
 const inventoryCollectionsEl     = document.getElementById("inventoryCollections");
+const collectionsContainerEl     = document.getElementById("collectionsContainer");
 
 // Рейтинг
 const leaderboardList           = document.getElementById("leaderboardList");
@@ -139,7 +141,6 @@ const inventoryModalEmojiEl         = document.getElementById("inventoryModalEmo
 const inventoryModalNameEl          = document.getElementById("inventoryModalName");
 const inventoryModalRarityEl        = document.getElementById("inventoryModalRarity");
 const inventoryModalValueEl         = document.getElementById("inventoryModalValue");
-const inventoryModalCountEl         = document.getElementById("inventoryModalCount");
 const inventoryModalProgressFillEl  = document.getElementById("inventoryModalProgressFill");
 const inventoryModalProgressTextEl  = document.getElementById("inventoryModalProgressText");
 const invSellBtn1  = document.getElementById("inventorySell1");
@@ -168,6 +169,14 @@ let balance        = 0;
 let totalClicks    = 0;
 let currentLevel   = 0;
 let authInProgress = false;
+let totalEarned        = 0;
+let upgradeCounts      = getUpgradeCounts();
+let inventoryCount     = 0;
+let purchaseInProgress = false;
+
+// Mock-вход (только localhost): состояние живёт в localStorage, в Firestore ничего не пишется
+const IS_MOCK = ["localhost", "127.0.0.1"].includes(window.location.hostname) && isMockAuthed();
+const MOCK_STATE_KEY = "ludomania_mock_state";
 // бонусы от коллекций
 let clickMultiplier          = 1;
 let sellBonusMultiplier      = 1;
@@ -201,8 +210,7 @@ const getToken = () => auth.currentUser?.getIdToken();
 const getBalance = () => balance;
 const onBalanceChange = (newBal) => {
     balance = newBal;
-    if (balanceEl) balanceEl.textContent = Math.round(newBal);
-    if (headerBalanceEl) headerBalanceEl.textContent = formatLM(newBal);
+    renderStatsFromState();
 };
 
 const coinflip = initCoinflip({ getBalance, getToken, onBalanceChange });
@@ -235,8 +243,7 @@ async function startBrowserAuth() {
                 if (data.status === 'linked' && data.token) {
                     clearInterval(poll);
                     await signInWithCustomToken(auth, data.token);
-                    loginBtn?.classList.add("hidden");
-                    authBlockEl?.classList.add("hidden");
+                    setAuthScreen(false);
                 }
             } catch (e) { /* тихо ждем */ }
         }, 3000);
@@ -372,10 +379,6 @@ function formatLM(raw) {
 }
 
 
-function getMaxClickPower(level) {
-    return 1 + (level + 1) * 3;
-}
-
 function showToast(message, type = 'info') {
     let container = document.querySelector('.toast-container');
     if (!container) {
@@ -436,26 +439,20 @@ function isTelegramWebApp() {
 
 // ==================== Лигозависимый визуал ====================
 // --- классы лиг
-const LEAGUE_CLASSES = [
-    "league-bronze",
-    "league-silver",
-    "league-gold",
-    "league-platinum",
-    "league-diamond",
-];
+const LEAGUE_CLASSES = LEAGUES.map((l) => `league-${l.id}`);
 
 // цвета/картинки по лигам уже есть выше:
 const LEAGUE_THEME_CONFIG = {
+    wood:     { buttonSrc: imgBronze },
     bronze:   { buttonSrc: imgBronze },
     silver:   { buttonSrc: imgSilver },
     gold:     { buttonSrc: imgGold },
     platinum: { buttonSrc: imgPlatinum },
-    diamond:  { buttonSrc: imgDiamond },
 };
 
 // === применяем визуал лиги ===
 function applyLeagueVisuals(league) {
-    const leagueId    = league?.id || "bronze";
+    const leagueId    = league?.id || "wood";
     const leagueClass = `league-${leagueId}`;
 
     const applyToEl = (el) => {
@@ -475,7 +472,7 @@ function applyLeagueVisuals(league) {
     applyToEl(profileLeagueChipEl);
 
     // большая кнопка (монета) — картинка по лиге
-    const theme = LEAGUE_THEME_CONFIG[leagueId] || LEAGUE_THEME_CONFIG.bronze;
+    const theme = LEAGUE_THEME_CONFIG[leagueId] || LEAGUE_THEME_CONFIG.platinum;
     if (bigClickImg && theme?.buttonSrc && bigClickImg.src !== theme.buttonSrc) {
         bigClickImg.src = theme.buttonSrc;
     }
@@ -511,22 +508,22 @@ function renderPrizeIcon(targetEl, prizeId, fallbackEmoji = "🎁") {
 
 // ==================== Клик-баблы (+N) ====================
 
+const MAX_FLOATING = 8;
+
 function spawnClickBubble(x, y, gain) {
-    const floatingTextsContainer = document.getElementById("floatingTextsContainer");
-    if (!floatingTextsContainer) return;
+    if (!floatingTextsEl) return;
 
-    const bubble = document.createElement("div");
+    while (floatingTextsEl.childElementCount >= MAX_FLOATING) {
+        floatingTextsEl.firstElementChild.remove();
+    }
+
+    const bubble = document.createElement("span");
     bubble.className = "floating-text";
-    bubble.textContent = `+${gain} LM`;
-
+    bubble.textContent = `+${gain}`;
     bubble.style.left = `${x}px`;
     bubble.style.top  = `${y}px`;
-
-    floatingTextsContainer.appendChild(bubble);
-
-    bubble.addEventListener("animationend", () => {
-        bubble.remove();
-    });
+    floatingTextsEl.appendChild(bubble);
+    bubble.addEventListener("animationend", () => bubble.remove());
 }
 
 // ==================== Навигация ====================
@@ -541,6 +538,8 @@ function setActivePage(targetId) {
         if (item.dataset.target === targetId) item.classList.add("active");
         else item.classList.remove("active");
     });
+
+    window.scrollTo(0, 0);
 }
 
 bottomNavItems.forEach((item) => {
@@ -562,119 +561,102 @@ if (profileNameEl) {
     profileNameEl.addEventListener("click", openProfilePage);
 }
 
-const shopBannerEl = document.getElementById("shopBanner");
-if (shopBannerEl) {
-    shopBannerEl.addEventListener("click", () => {
-        setActivePage("pageShop");
-    });
-}
-
-// Обработчики для модальных окон
-const leaguesOverlayEl = document.getElementById("leaguesOverlay");
-const levelsOverlayEl = document.getElementById("levelsOverlay");
-const leaguesCloseBtnEl = document.getElementById("leaguesCloseBtn");
-const levelsCloseBtnEl = document.getElementById("levelsCloseBtn");
-
-function openLeaguesModal() {
-    if (leaguesOverlayEl) leaguesOverlayEl.classList.remove("hidden");
-}
-
-function closeLeaguesModal() {
-    if (leaguesOverlayEl) leaguesOverlayEl.classList.add("hidden");
-}
-
-function openLevelsModal() {
-    if (levelsOverlayEl) levelsOverlayEl.classList.remove("hidden");
-}
-
-function closeLevelsModal() {
-    if (levelsOverlayEl) levelsOverlayEl.classList.add("hidden");
-}
-
-// Клик по бейджу уровня открывает Levels modal
-profileLvlBadgeEls.forEach(badge => {
-    badge.style.cursor = "pointer";
-    badge.addEventListener("click", openLevelsModal);
-});
-
-// Клик по бейджу лиги открывает Leagues modal
-const profileLeagueBadge = document.getElementById("profilePageLeague");
-if (profileLeagueBadge) {
-    profileLeagueBadge.style.cursor = "pointer";
-    profileLeagueBadge.addEventListener("click", openLeaguesModal);
-}
-
-// Кнопки закрытия
-if (leaguesCloseBtnEl) {
-    leaguesCloseBtnEl.addEventListener("click", closeLeaguesModal);
-}
-if (levelsCloseBtnEl) {
-    levelsCloseBtnEl.addEventListener("click", closeLevelsModal);
-}
-
-// Клик на фон закрывает модаль
-if (leaguesOverlayEl) {
-    leaguesOverlayEl.addEventListener("click", (e) => {
-        if (e.target === leaguesOverlayEl) closeLeaguesModal();
-    });
-}
-if (levelsOverlayEl) {
-    levelsOverlayEl.addEventListener("click", (e) => {
-        if (e.target === levelsOverlayEl) closeLevelsModal();
-    });
-}
-
-// Обработчики для кнопок покупки в магазине
-const shopClickBuyBtn = document.getElementById("shopClickBuyBtn");
-const shopSlotsBuyBtn = document.getElementById("shopSlotsBuyBtn");
-const shopLuckBuyBtn = document.getElementById("shopLuckBuyBtn");
-
-if (shopClickBuyBtn) {
-    shopClickBuyBtn.addEventListener("click", () => {
-        handleUpgrade();
-    });
-}
-
-if (shopSlotsBuyBtn) {
-    shopSlotsBuyBtn.addEventListener("click", () => {
-        showToast("Покупка слотов пока не реализована в этой версии");
-    });
-}
-
-if (shopLuckBuyBtn) {
-    shopLuckBuyBtn.addEventListener("click", () => {
-        showToast("Покупка удачи пока не реализована в этой версии");
-    });
-}
 if (profileIdEl) {
     profileIdEl.addEventListener("click", openProfilePage);
 }
 
 // ==================== Игровые утилиты ====================
 
-function getUpgradeCost(power) {
-    const baseCost   = Math.round(10 * Math.pow(power, 1.5));
-    const multiplier = upgradeDiscountMultiplier || 1;
-    const discounted = Math.round(baseCost * multiplier);
-    return Math.max(1, discounted);
+function getClickGain() {
+    return Math.max(1, Math.round(clickPower * clickMultiplier + (passiveIncomePerClick || 0)));
 }
 
-function updateUpgradeUI() {
-    const cost = getUpgradeCost(clickPower);
-    if (upgradeCostEl) upgradeCostEl.textContent = cost;
-    if (upgradeBtn)    upgradeBtn.disabled = balance < cost || !uid;
+// Шанс автомата: база + бонус коллекций + удача игрока (MECHANICS §8.3), не выше 95%
+function getMachineChance(machine) {
+    const chance = (machine.winChance || 0)
+        + (machineWinBonusMap[machine.id] || 0)
+        + getLuck(currentLevel, upgradeCounts.luck) / 100;
+    return Math.min(0.95, Math.max(0, chance));
+}
+
+function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+}
+
+const PIP_COUNT = 10;
+
+// 10 делений шкалы = потолок следующего уровня: куплено / доступно / закрыто уровнем
+function renderPips(id, bought, cap, nextCap) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const key = `${bought}/${cap}/${nextCap}`;
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+
+    const scale = Math.max(1, nextCap) / PIP_COUNT;
+    el.innerHTML = Array.from({ length: PIP_COUNT }, (_, i) => {
+        const pos = (i + 1) * scale;
+        const state = pos <= bought ? "purchased" : pos <= cap ? "available" : "locked";
+        return `<span class="pip ${state}"></span>`;
+    }).join("");
+}
+
+const SHOP_KINDS = { click: "shopClick", slots: "shopSlots", luck: "shopLuck" };
+
+function renderShop() {
+    Object.entries(SHOP_KINDS).forEach(([kind, prefix]) => {
+        const item = getShopItem(kind, currentLevel, upgradeCounts, upgradeDiscountMultiplier);
+        const next = getShopItem(kind, currentLevel + 1, upgradeCounts);
+        const maxed = item.bought >= item.cap;
+
+        renderPips(`${prefix}Pips`, item.bought, item.cap, next.cap);
+        setText(`${prefix}LevelFrom`, item.bought);
+        setText(`${prefix}LevelTo`, maxed ? "MAX" : item.bought + 1);
+
+        const btn = document.getElementById(`${prefix}BuyBtn`);
+        if (!btn) return;
+        const label = maxed ? "MAX УР." : `${formatLM(item.price)} LM`;
+        if (btn.textContent !== label) btn.textContent = label;
+        btn.classList.toggle("poor", !maxed && balance < item.price);
+        btn.disabled = maxed;
+    });
+
+    const slotsTotal = getSlotsTotal(currentLevel, upgradeCounts.slots);
+    const slotItem   = getShopItem("slots", currentLevel, upgradeCounts);
+    const slotsCap   = getSlotsTotal(currentLevel, Math.max(slotItem.cap, slotItem.bought));
+    const luck       = getLuck(currentLevel, upgradeCounts.luck);
+    const click      = getShopItem("click", currentLevel, upgradeCounts, upgradeDiscountMultiplier);
+
+    setText("shopClickPowerCurrent", clickPower);
+    setText("shopSlotsCurrent", slotsTotal);
+    setText("shopSlotsMax", slotsCap);
+    setText("shopLuckCurrent", luck);
+
+    setText("shopClickCost", click.bought >= click.cap ? "MAX" : formatLM(click.price));
+    setText("shopSlotsInfo", `${inventoryCount}/${slotsTotal}`);
+    setText("shopLuckInfo", `${luck}%`);
+
+    setText("inventorySlotsUsed", inventoryCount);
+    setText("inventorySlotsTotal", slotsTotal);
+    setText("inventorySlotsFree", Math.max(0, slotsTotal - inventoryCount));
+    setText("inventorySlotsAvailable", slotsCap - slotsTotal);
+    const fill = document.getElementById("slotProgressFill");
+    if (fill) fill.style.width = `${Math.min(100, (inventoryCount / slotsTotal) * 100)}%`;
 }
 
 function renderStatsFromState(levelStateOverride) {
     const ls     = levelStateOverride || calculateLevelState(totalClicks);
-    const league = getLeagueForLevel(ls.level);
+    const league = getLeague(totalEarned);
+    currentLevel = ls.level;
 
-    if (balanceEl)        balanceEl.textContent       = Math.round(balance);
-    if (clickPowerEl)     clickPowerEl.textContent    = clickPower;
-    if (totalClicksEl)    totalClicksEl.textContent   = totalClicks;
-    if (playerLevelEl)    playerLevelEl.textContent   = ls.level;
-    if (headerLevelEl)    headerLevelEl.textContent   = ls.level;
-    if (headerBalanceEl)  headerBalanceEl.textContent = formatLM(balance);
+    if (playerLevelEl)       playerLevelEl.textContent       = ls.level;
+    if (headerLevelEl)       headerLevelEl.textContent       = ls.level;
+    if (headerBalanceEl)     headerBalanceEl.textContent     = formatLM(balance);
+    if (farmClickPowerEl)    farmClickPowerEl.textContent    = formatLM(getClickGain());
+    if (farmTotalClicksEl)   farmTotalClicksEl.textContent   = formatLM(totalClicks);
+    if (farmLeagueEl)        farmLeagueEl.textContent        = league.name;
+    if (clickPowerDisplayEl) clickPowerDisplayEl.textContent = getClickGain();
 
     if (levelProgressBar) {
         levelProgressBar.style.width =
@@ -684,29 +666,12 @@ function renderStatsFromState(levelStateOverride) {
     // 🔥 тут привязываем все цвета/тени к текущей лиге
     applyLeagueVisuals(league);
 
-    if (multiplierEl) {
-        multiplierEl.textContent = `x${clickMultiplier.toFixed(
-            clickMultiplier % 1 === 0 ? 0 : 1
-        )}`;
-    }
-
     if (levelHintEl) {
-        const leftClicks    = Math.max(0, (ls.required ?? 0) - (ls.current ?? 0));
-        const percentToNext = Math.round((ls.progress || 0) * 100);
-
-        const clicksText = leftClicks > 0
-            ? `${leftClicks} кликов`
-            : "уровень максимум";
-
-        const prefix = league
-            ? `${league.emoji} ${league.name} • `
-            : "";
-
-        levelHintEl.textContent =
-            `${prefix}Осталось: ${clicksText} (${percentToNext}%)`;
+        const leftClicks = Math.max(0, (ls.required ?? 0) - (ls.current ?? 0));
+        levelHintEl.textContent = `Осталось: ${leftClicks} кликов`;
     }
 
-    updateUpgradeUI();
+    renderShop();
 }
 
 // ==================== Левел-ап ====================
@@ -967,9 +932,9 @@ function recomputeCollectionsAndBonuses(items) {
 
 
 function renderCollectionsFromInventory(items) {
-    if (!inventoryCollectionsEl) return;
+    if (!collectionsContainerEl) return;
 
-    const collectionsRoot = inventoryCollectionsEl;
+    const collectionsRoot = collectionsContainerEl;
     collectionsRoot.innerHTML = "";
 
     const itemByPrizeId = new Map();
@@ -1118,7 +1083,6 @@ function openInventoryModal(item) {
         inventoryModalRarityEl.classList.toggle("prize-mythical", rarityKey === "mythical");
     }
     if (inventoryModalValueEl)  inventoryModalValueEl.textContent  = `${value} LM`;
-    if (inventoryModalCountEl)  inventoryModalCountEl.textContent  = `x${count}`;
     if (inventoryModalProgressFillEl) {
         inventoryModalProgressFillEl.style.width = `${percent}%`;
     }
@@ -1191,6 +1155,13 @@ function renderInventory(items) {
 
     lastInventoryItems = items;
     inventoryEl.innerHTML = "";
+
+    inventoryCount = items.reduce((sum, it) => sum + (it.count ?? 1), 0);
+    const inventoryValue = items.reduce(
+        (sum, it) => sum + (it.value ?? PRIZES[it.prizeId || it.id]?.value ?? 0) * (it.count ?? 1), 0
+    );
+    setText("inventoryTotalValue", formatLM(inventoryValue));
+    renderShop();
 
     if (items.length === 0) {
         inventoryEl.textContent = "Пока пусто. Выбей что-нибудь из автомата 🎰";
@@ -1378,7 +1349,9 @@ function subscribeToUser(userUid) {
         if (!snap.exists()) return;
         const data = snap.data();
 
-        balance     = Math.round(data.balance ?? 0);
+        balance       = Math.round(data.balance ?? 0);
+        totalEarned   = data.totalEarned ?? 0;
+        upgradeCounts = getUpgradeCounts(data);
         clickPower  = data.clickPower  ?? 1;
         totalClicks = data.totalClicks ?? 0;
         openedCollections = data.openedCollections || [];
@@ -1497,18 +1470,11 @@ async function ensureGameFields(userUid, telegramInfo) {
 
 // ==================== Кликер (с буфером) ====================
 
-function handleClick() {
-    if (!uid || !userRef) {
-        showToast("Сначала авторизуйся через Telegram");
-        return;
-    }
-
+function handleClick(gain) {
     lastClickTimestamp = Date.now();
 
-    const gainRaw = clickPower * clickMultiplier + (passiveIncomePerClick || 0);
-    const gain = Math.max(1, Math.round(gainRaw));
-
     balance     += gain;
+    totalEarned += gain;
     totalClicks += 1;
     renderStatsFromState();
 
@@ -1519,6 +1485,11 @@ function handleClick() {
         setTimeout(() => pulseTarget.classList.remove("pulsing"), 80);
     }
 
+    if (IS_MOCK) {
+        saveMockState();
+        return;
+    }
+
     farmBuffer.balanceDelta     += gain;
     farmBuffer.totalClicksDelta += 1;
     farmBuffer.totalEarnedDelta += gain;
@@ -1526,84 +1497,163 @@ function handleClick() {
     scheduleFarmBufferFlush();
 }
 
-// ==================== Апгрейд ====================
+// ==================== Магазин улучшений ====================
 
-async function handleUpgrade() {
-    if (!uid || !userRef) {
+const PURCHASE_ERRORS = {
+    "no-money": "Недостаточно ЛудоМани 💸",
+    "cap":      "Потолок на этом уровне. Накликай следующий!",
+};
+
+// Проверяет потолок и деньги, возвращает цену и новые значения полей
+function applyPurchase(kind, data) {
+    const level  = calculateLevelState(data.totalClicks ?? 0).level;
+    const counts = getUpgradeCounts(data);
+    const item   = getShopItem(kind, level, counts, upgradeDiscountMultiplier);
+    const money  = data.balance ?? 0;
+
+    if (item.bought >= item.cap) throw new Error("cap");
+    if (money < item.price) throw new Error("no-money");
+
+    return {
+        price: item.price,
+        patch: { balance: money - item.price, ...getPurchasePatch(kind, data, counts) },
+    };
+}
+
+async function buyUpgrade(kind) {
+    if (!uid) {
         showToast("Сначала авторизуйся через Telegram");
         return;
     }
-
-    const maxPower = getMaxClickPower(currentLevel);
-    if (clickPower >= maxPower) {
-        showToast(
-            `Лимит силы клика на уровне ${currentLevel}. Накликай до следующего уровня!`
-        );
-        return;
-    }
-
-    const cost = getUpgradeCost(clickPower);
-
-    if (upgradeBtn) upgradeBtn.disabled = true;
+    if (purchaseInProgress) return;
+    purchaseInProgress = true;
 
     try {
-        const result = await runTransaction(db, async (tx) => {
-            const snap = await tx.get(userRef);
-            if (!snap.exists()) {
-                throw new Error("user-not-found");
-            }
-
-            const data           = snap.data() || {};
-            const currentBalance = data.balance    ?? 0;
-            const currentPower   = data.clickPower ?? 1;
-            const storedLevel    = data.level      ?? currentLevel;
-            const txMaxPower     = getMaxClickPower(storedLevel);
-            const txUpgradeCost  = getUpgradeCost(currentPower);
-
-            if (currentPower >= txMaxPower) {
-                throw new Error("power-cap");
-            }
-
-            if (currentBalance < txUpgradeCost) {
-                throw new Error("no-money");
-            }
-
-            const newBalance = currentBalance - txUpgradeCost;
-            const newPower   = currentPower + 1;
-
-            tx.update(userRef, {
-                balance:    newBalance,
-                clickPower: newPower,
-                totalSpent: increment(txUpgradeCost),
-            });
-
-            return {
-                balance:    newBalance,
-                clickPower: newPower,
-            };
-        });
-
-        balance    = result.balance;
-        clickPower = result.clickPower;
-        renderStatsFromState();
-    } catch (e) {
-        if (e.message === "no-money") {
-            showToast("Недостаточно ЛудоМани для апгрейда 💸");
-        } else if (e.message === "power-cap") {
-            showToast(
-                `Лимит силы клика на уровне ${currentLevel}. Накликай до следующего уровня!`
-            );
-        } else if (e.message === "user-not-found") {
-            showToast("Профиль не найден, перезайди в игру");
-            console.error("upgrade error: user not found");
+        let data;
+        if (IS_MOCK) {
+            const state = getMockState();
+            const { price, patch } = applyPurchase(kind, state);
+            data = { ...state, ...patch, totalSpent: (state.totalSpent ?? 0) + price };
         } else {
-            console.error("upgrade tx error", e);
-            showToast("Ошибка апгрейда, попробуй ещё раз");
+            await flushFarmBuffer("before-purchase");
+            data = await runTransaction(db, async (tx) => {
+                const snap = await tx.get(userRef);
+                if (!snap.exists()) throw new Error("user-not-found");
+
+                const current = snap.data() || {};
+                const { price, patch } = applyPurchase(kind, current);
+                tx.update(userRef, { ...patch, totalSpent: increment(price) });
+                return { ...current, ...patch };
+            });
+        }
+
+        balance       = Math.round(data.balance);
+        clickPower    = data.clickPower ?? 1;
+        upgradeCounts = getUpgradeCounts(data);
+        if (IS_MOCK) {
+            saveMockState(data);
+            renderProfileFromUserDoc(data, currentLevel, balance);
+        }
+        renderStatsFromState();
+        renderMachines();
+        showToast("Улучшение куплено", "success");
+    } catch (e) {
+        if (PURCHASE_ERRORS[e.message]) {
+            showToast(PURCHASE_ERRORS[e.message], "error");
+        } else {
+            console.error("purchase error", e);
+            showToast("Не удалось купить, попробуй ещё раз", "error");
         }
     } finally {
-        if (upgradeBtn) upgradeBtn.disabled = false;
+        purchaseInProgress = false;
     }
 }
+
+// ==================== Mock-состояние ====================
+
+function getMockState() {
+    const saved = JSON.parse(localStorage.getItem(MOCK_STATE_KEY) || "null");
+    return saved || {
+        firstName: getMockUser()?.first_name || "Тестер",
+        balance: 0, clickPower: 1, totalClicks: 0, totalEarned: 0, totalSpent: 0,
+    };
+}
+
+function saveMockState(data) {
+    const state = data || {
+        ...getMockState(), balance, clickPower, totalClicks, totalEarned,
+    };
+    localStorage.setItem(MOCK_STATE_KEY, JSON.stringify(state));
+}
+
+function startMockSession() {
+    const data    = getMockState();
+    uid           = String(getMockUser()?.id ?? "mock");
+    balance       = data.balance;
+    clickPower    = data.clickPower;
+    totalClicks   = data.totalClicks;
+    totalEarned   = data.totalEarned;
+    upgradeCounts = getUpgradeCounts(data);
+
+    renderStatsFromState();
+    renderProfileFromUserDoc(data, currentLevel, balance);
+    renderOpenedCollections([], COLLECTIONS);
+    renderInventory([]);
+    renderMachines();
+    setAuthScreen(false);
+    hideSplash();
+}
+
+// ==================== Лоадер и экран входа ====================
+
+function hideSplash() {
+    const splash = document.getElementById("splash");
+    if (!splash) return;
+    splash.classList.add("done");
+    setTimeout(() => splash.remove(), 400);
+}
+
+function setAuthScreen(visible) {
+    authScreenEl?.classList.toggle("hidden", !visible);
+}
+
+// ==================== Лиги, уровни, переходы ====================
+
+const leaguesOverlayEl = document.getElementById("leaguesOverlay");
+const levelsOverlayEl  = document.getElementById("levelsOverlay");
+
+function openLeagues() {
+    renderLeagues(totalEarned);
+    leaguesOverlayEl.classList.remove("hidden");
+}
+
+function openLevels() {
+    const current = renderLevels(currentLevel);
+    levelsOverlayEl.classList.remove("hidden");
+    current?.scrollIntoView({ block: "nearest" });
+}
+
+function onTap(id, handler) {
+    document.getElementById(id)?.addEventListener("click", handler);
+}
+
+onTap("openLeaguesBtn", openLeagues);
+onTap("profilePageLeague", openLeagues);
+profileLvlBadgeEls.forEach((badge) => badge.addEventListener("click", openLevels));
+onTap("leaguesCloseBtn", () => leaguesOverlayEl.classList.add("hidden"));
+onTap("levelsCloseBtn", () => levelsOverlayEl.classList.add("hidden"));
+[leaguesOverlayEl, levelsOverlayEl].forEach((overlay) => {
+    overlay?.addEventListener("click", (e) => {
+        if (e.target === overlay) overlay.classList.add("hidden");
+    });
+});
+onTap("openRatingBtn", () =>
+    document.getElementById("profileLeaderboard")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+onTap("openShopBtn", () => setActivePage("pageShop"));
+onTap("shopBanner", () => setActivePage("pageShop"));
+onTap("shopClickBuyBtn", () => buyUpgrade("click"));
+onTap("shopSlotsBuyBtn", () => buyUpgrade("slots"));
+onTap("shopLuckBuyBtn", () => buyUpgrade("luck"));
 
 // ==================== Весовые шансы призов ====================
 
@@ -1730,14 +1780,7 @@ function renderMachines() {
 
             const imgSrc = m.image || "src/assets/machine.png";
 
-            const baseChance = m.winChance || 0;
-            const bonusChance = machineWinBonusMap[m.id] || 0;
-
-            let effectiveChance = baseChance + bonusChance;
-            if (effectiveChance > 0.95) effectiveChance = 0.95;
-            if (effectiveChance < 0) effectiveChance = 0;
-
-            const effPct = Math.round(effectiveChance * 100);
+            const effPct = Math.round(getMachineChance(m) * 100);
             const priceText = formatMoneyShort(m.price || 0);
 
             card.innerHTML = `
@@ -1784,6 +1827,8 @@ let prizeCountersLoaded         = false;
 let prizeCountersLoadingPromise = null;
 
 async function ensurePrizeCountersCache() {
+    if (IS_MOCK) return;
+
     if (prizeCountersLoaded) return;
 
     if (prizeCountersLoadingPromise) {
@@ -1984,7 +2029,7 @@ async function updateCollectionsAndBonuses(inventory) {
 
 async function spinMachine(machineId) {
     if (!uid || !userRef) {
-        showToast("Сначала авторизуйся через Telegram");
+        showToast(IS_MOCK ? "В mock-режиме автоматы отключены" : "Сначала авторизуйся через Telegram");
         return { outcome: "no-auth" };
     }
 
@@ -2053,12 +2098,7 @@ async function spinMachine(machineId) {
 
     const roll = Math.random();
 
-    const baseChance  = machine.winChance || 0;
-    const bonusChance = machineWinBonusMap[machine.id] || 0;
-
-    let effectiveChance = baseChance + bonusChance;
-    if (effectiveChance > 0.95) effectiveChance = 0.95;
-    if (effectiveChance < 0)    effectiveChance = 0;
+    const effectiveChance = getMachineChance(machine);
 
     const win = roll < effectiveChance;
 
@@ -2492,11 +2532,15 @@ async function sellItem(item, requestedAmount = 1) {
 
 if (bigClickArea) {
     const handleTap = (x, y) => {
-        const gain = clickPower * clickMultiplier;
+        if (!uid) {
+            showToast("Сначала авторизуйся через Telegram");
+            return;
+        }
+        const gain = getClickGain();
         spawnClickBubble(x, y, gain);
         bigClickArea.classList.add("bounce");
         setTimeout(() => bigClickArea.classList.remove("bounce"), 300);
-        handleClick();
+        handleClick(gain);
     };
 
     let isTouchActive = false;
@@ -2514,12 +2558,6 @@ if (bigClickArea) {
     bigClickArea.addEventListener("click", (e) => {
         if (isTouchActive) return;
         handleTap(e.clientX, e.clientY);
-    });
-}
-
-if (upgradeBtn) {
-    upgradeBtn.addEventListener("click", () => {
-        handleUpgrade();
     });
 }
 
@@ -2546,9 +2584,11 @@ function setInventoryTab(tab) {
     }
     if (inventoryAllViewEl) {
         inventoryAllViewEl.classList.toggle("hidden", !isAll);
+        inventoryAllViewEl.classList.toggle("active", isAll);
     }
     if (inventoryCollectionsEl) {
         inventoryCollectionsEl.classList.toggle("hidden", isAll);
+        inventoryCollectionsEl.classList.toggle("active", !isAll);
     }
 }
 
@@ -2695,68 +2735,15 @@ if (loginBtn) {
 }
 
 // ==================== Инициализация Firebase-сессии ====================
-// ==================== Mock авторизация для локального тестирования ====================
-
-if (isMockAuthed()) {
-    const mockUser = getMockUser();
-    
-    // Создаём fake Firebase user для обхода API ошибок
-    const fakeFirebaseUser = {
-        uid: mockUser.id.toString(),
-        email: mockUser.username + '@mock.test',
-        displayName: mockUser.first_name + ' ' + mockUser.last_name,
-        isAnonymous: false,
-        metadata: {
-            creationTime: new Date().toISOString(),
-            lastSignInTime: new Date().toISOString()
-        },
-        getIdToken: async () => 'mock-token-' + mockUser.id,
-        reload: async () => {},
-        toJSON: () => ({ uid: mockUser.id.toString() }),
-        // Firebase internal methods
-        _stopProactiveRefresh: () => {},
-        _refresh: async () => {},
-        _updateProfile: async () => {},
-        delete: async () => {},
-        getDisplayName: () => mockUser.first_name + ' ' + mockUser.last_name,
-        getEmail: () => mockUser.username + '@mock.test',
-        getPhoneNumber: () => null,
-        getPhotoURL: () => null,
-        getProviderData: () => [],
-        refreshToken: '',
-        stsTokenManager: {
-            accessToken: 'mock-token-' + mockUser.id,
-            expirationTime: Date.now() + 3600000,
-            refreshToken: 'mock-refresh-' + mockUser.id
-        },
-        // Additional Firebase methods
-        _getTokenExpirationTime: () => Date.now() + 3600000,
-        _getTokenExpirationTimeSeconds: () => Math.floor(Date.now() / 1000) + 3600
-    };
-    
-    // Перехватываем auth.currentUser
-    if (auth && typeof auth === 'object') {
-        try {
-            Object.defineProperty(auth, 'currentUser', {
-                get() { return fakeFirebaseUser; },
-                set(val) { /* ignore */ },
-                configurable: true
-            });
-        } catch(e) {
-            // Could not override auth.currentUser
-        }
-    }
-}
-
-
-// ==================== Инициализация Firebase-сессии ====================
-
 // Функция для обработки авторизации
 async function handleAuthStateChange(user) {
     if (!user) {
         uid = null;
         userRef = null;
         setActivePage("pageFarm");
+
+        setAuthScreen(true);
+        hideSplash();
 
         if (loginBtn) {
             loginBtn.classList.remove("hidden");
@@ -2781,8 +2768,8 @@ async function handleAuthStateChange(user) {
     // Юзер залогинен
     uid = user.uid;
     userRef = doc(db, "users", uid);
-    if (loginBtn) loginBtn.classList.add("hidden");
-    if (authBlockEl) authBlockEl.classList.add("hidden");
+    setAuthScreen(false);
+    hideSplash();
 
     const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user || null;
     await ensureGameFields(uid, tgUser);
@@ -2794,37 +2781,12 @@ async function handleAuthStateChange(user) {
     renderMachines();
 }
 
-// Проверяем mock авторизацию для локального тестирования
-if (isMockAuthed()) {
-    console.log('🧪 Mock auth detected in localStorage');
-    const mockUser = getMockUser();
-    console.log('🧪 Mock user:', mockUser);
-    
-    // Создаём fake Firebase user
-    const fakeFirebaseUser = {
-        uid: mockUser.id.toString(),
-        email: mockUser.username + '@mock.test',
-        displayName: mockUser.first_name + ' ' + mockUser.last_name,
-        isAnonymous: false,
-        metadata: {
-            creationTime: new Date().toISOString(),
-            lastSignInTime: new Date().toISOString()
-        },
-        getIdToken: async () => 'mock-token-' + mockUser.id,
-        reload: async () => {},
-        toJSON: () => ({ uid: mockUser.id.toString() })
-    };
-    
-    // Вызываем обработчик авторизации с mock юзером
-    console.log('✅ Calling handleAuthStateChange with mock user');
-    handleAuthStateChange(fakeFirebaseUser).catch(err => {
-        console.error('Error in mock auth flow:', err);
-    });
-} else {
-    // Используем настоящий Firebase onAuthStateChanged
+// Mock-сессия стартует ниже, после инициализации модуля
+if (!IS_MOCK) {
     onAuthStateChanged(auth, handleAuthStateChange);
+    // страховка: лоадер не должен висеть вечно
+    setTimeout(hideSplash, 8000);
 }
-
 
 // ==================== Флаш буфера при уходе ====================
 
@@ -3422,3 +3384,5 @@ function displayActiveBonuses(openedCollections) {
     
     container.style.display = items.length > 0 ? "block" : "none";
 }
+
+if (IS_MOCK) startMockSession();

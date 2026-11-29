@@ -1,7 +1,6 @@
 // src/profileLogic.js
 import {
-    getLeagueForLevel,
-    getLeagueLabel,
+    getLeague,
     getLeagueProgress,
 } from "./leagueLogic.js";
 
@@ -37,7 +36,6 @@ const domPage = {
     avatarEl: null,
     nameEl: null,
     akulkaIdEl: null,
-    balanceEl: null,
     levelEl: null,
     leagueEl: null,
     leagueFillEl: null,
@@ -56,13 +54,6 @@ const domPage = {
     ratingCollectionValueEl: null,
     ratingCollectionCountEl: null,
     collectorRankChipEl: null,
-
-    rankingOverallEl: null,
-    rankingOverallPlaceEl: null,
-    rankingWealthEl: null,
-    rankingWealthPlaceEl: null,
-    rankingCollectorEl: null,
-    rankingCollectorPlaceEl: null,
 };
 
 const domCollection = {
@@ -70,8 +61,6 @@ const domCollection = {
     ratingEl: null,
     countEl: null,
     chipEl: null,
-    rankingEl: null,
-    rankingPlaceEl: null,
 };
 
 const domGameStats = {
@@ -95,7 +84,6 @@ function ensurePageDom() {
         domPage.avatarEl         = document.getElementById("profilePageAvatar");
         domPage.nameEl           = document.getElementById("profilePageName");
         domPage.akulkaIdEl       = document.getElementById("profilePageAkulkaId");
-        domPage.balanceEl        = document.getElementById("profilePageBalance");
         domPage.levelEl          = document.getElementById("profilePageLevel");
         domPage.leagueEl         = document.getElementById("profilePageLeague");
         domPage.leagueFillEl     = document.getElementById("profileLeagueProgressFill");
@@ -114,13 +102,6 @@ function ensurePageDom() {
         domPage.ratingCollectionValueEl = document.getElementById("profileRatingCollectionValue");
         domPage.ratingCollectionCountEl = document.getElementById("profileRatingCollectionCount");
         domPage.collectorRankChipEl     = document.getElementById("profileCollectorRankChip");
-
-        domPage.rankingOverallEl        = document.getElementById("profileRankingOverall");
-        domPage.rankingOverallPlaceEl   = document.getElementById("profileRankingOverallPlace");
-        domPage.rankingWealthEl         = document.getElementById("profileRankingWealth");
-        domPage.rankingWealthPlaceEl    = document.getElementById("profileRankingWealthPlace");
-        domPage.rankingCollectorEl      = document.getElementById("profileRankingCollector");
-        domPage.rankingCollectorPlaceEl = document.getElementById("profileRankingCollectorPlace");
     }
 }
 
@@ -130,8 +111,6 @@ function ensureCollectionDom() {
         domCollection.ratingEl      = document.getElementById("profileRatingCollectionValue");
         domCollection.countEl       = document.getElementById("profileRatingCollectionCount");
         domCollection.chipEl        = document.getElementById("profileCollectorRankChip");
-        domCollection.rankingEl     = document.getElementById("profileRankingCollector");
-        domCollection.rankingPlaceEl= document.getElementById("profileRankingCollectorPlace");
     }
 }
 
@@ -163,9 +142,9 @@ export function buildProfileViewModel(userData = {}, level = 0, balance = 0) {
     const totalSpent  = userData.totalSpent  ?? 0;
     const clickPower  = userData.clickPower  ?? 1;
 
-    const league         = getLeagueForLevel(level);
-    const leagueLabel    = getLeagueLabel(level);
-    const leagueProgress = getLeagueProgress(level);
+    const league         = getLeague(totalEarned);
+    const leagueLabel    = league.name;
+    const leagueProgress = getLeagueProgress(totalEarned);
 
     return {
         name,
@@ -197,7 +176,9 @@ export function renderProfileHeader(viewModel) {
     if (idEl)   idEl.textContent   = `AkulkaID: ${akulkaId}`;
 
     if (avatarEl) {
+        const onlineDot = avatarEl.querySelector(".online-dot");
         avatarEl.innerHTML = "";
+        if (onlineDot) avatarEl.appendChild(onlineDot);
         const img = document.createElement("img");
 
         if (photoUrl) {
@@ -206,7 +187,7 @@ export function renderProfileHeader(viewModel) {
         } else {
             img.alt = "Akulka";
             img.src =
-                "https://dummyimage.com/80x80/111/fff.png&text=%F0%9F%A6%88";
+                "/icons/icon-192.png";
         }
 
         avatarEl.appendChild(img);
@@ -244,7 +225,7 @@ export function renderProfilePageBase(viewModel) {
         } else {
             img.alt = "Akulka";
             img.src =
-                "https://dummyimage.com/120x120/111/fff.png&text=%F0%9F%A6%88";
+                "/icons/icon-192.png";
         }
         d.avatarEl.appendChild(img);
     }
@@ -260,13 +241,12 @@ export function renderProfilePageBase(viewModel) {
         d.akulkaIdEl.textContent = `AkulkaID: ${akulkaId}`;
     }
 
-    if (d.balanceEl) d.balanceEl.textContent = formatNumber(balance);
     if (d.levelEl)   d.levelEl.textContent   = level;
     if (d.leagueEl && league) {
-        d.leagueEl.textContent = `${league.emoji} ${league.name}`;
+        d.leagueEl.textContent = league.name;
     }
 
-    const lp       = leagueProgress || getLeagueProgress(level || 0);
+    const lp       = leagueProgress || getLeagueProgress(totalEarned || 0);
     const progress = Math.max(0, Math.min(1, lp.progress ?? 0));
     const percent  = Math.round(progress * 100);
 
@@ -276,7 +256,7 @@ export function renderProfilePageBase(viewModel) {
     if (d.leagueTextEl) {
         if (lp.nextLeague) {
             d.leagueTextEl.textContent =
-                `До лиги ${lp.nextLeague.emoji} ${lp.nextLeague.name}: ${percent}%`;
+                `До лиги «${lp.nextLeague.name}»: ${percent}%`;
         } else {
             d.leagueTextEl.textContent = "Максимальная лига 🎉";
         }
@@ -285,7 +265,7 @@ export function renderProfilePageBase(viewModel) {
     // Рейтинг по уровню / лиге
     if (d.ratingLevelValueEl) d.ratingLevelValueEl.textContent = level;
     if (d.ratingLeagueChipEl && league) {
-        d.ratingLeagueChipEl.textContent = `${league.emoji} ${league.name}`;
+        d.ratingLeagueChipEl.textContent = league.name;
     }
     if (d.ratingLevelRankTitleEl && levelRank) {
         d.ratingLevelRankTitleEl.textContent = `${levelRank.emoji} ${levelRank.title}`;
@@ -306,21 +286,6 @@ export function renderProfilePageBase(viewModel) {
     if (d.wealthRankChipEl && wealthRank) {
         d.wealthRankChipEl.textContent = `${wealthRank.emoji} ${wealthRank.title}`;
         d.wealthRankChipEl.title       = wealthRank.description;
-    }
-
-    // Блок "Рейтинг игрока" под винрейтом
-    if (d.rankingOverallEl && levelRank) {
-        d.rankingOverallEl.textContent = `${levelRank.emoji} ${levelRank.title}`;
-    }
-    if (d.rankingOverallPlaceEl && levelPlace) {
-        d.rankingOverallPlaceEl.textContent = `#${levelPlace}`;
-    }
-
-    if (d.rankingWealthEl && wealthRank) {
-        d.rankingWealthEl.textContent = `${wealthRank.emoji} ${wealthRank.title}`;
-    }
-    if (d.rankingWealthPlaceEl && wealthPlace) {
-        d.rankingWealthPlaceEl.textContent = `#${wealthPlace}`;
     }
 
     // Базовые статы
@@ -358,12 +323,6 @@ export function updateProfileCollectionValue(totalCollectionLM = 0, totalPrizesC
         if (d.chipEl && collectorRank) {
             d.chipEl.textContent = `${collectorRank.emoji} ${collectorRank.title}`;
             d.chipEl.title       = collectorRank.description;
-        }
-        if (d.rankingEl && collectorRank) {
-            d.rankingEl.textContent = `${collectorRank.emoji} ${collectorRank.title}`;
-        }
-        if (d.rankingPlaceEl && collectorPlace) {
-            d.rankingPlaceEl.textContent = `#${collectorPlace}`;
         }
     } catch (e) {
         console.error("Ошибка расчёта ранга коллекционера", e);

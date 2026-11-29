@@ -4,10 +4,24 @@
 <head>
     <meta charset="UTF-8" />
     <title>LUdomania</title>
+    <link rel="icon" href="/icons/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    <link rel="manifest" href="/icons/manifest.webmanifest">
+    <meta name="theme-color" content="#060a1f">
+    <style>
+        .splash{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#060a1f;transition:opacity .35s}
+        .splash.done{opacity:0;pointer-events:none}
+        .splash img{border-radius:28px;animation:splashBob 1.4s ease-in-out infinite}
+        .splash-bar{width:160px;height:6px;border-radius:99px;background:#0b1233;overflow:hidden}
+        .splash-bar span{display:block;width:40%;height:100%;border-radius:99px;background:#fc47fd;box-shadow:0 0 14px #fc47fd;animation:splashRun 1.1s ease-in-out infinite}
+        @keyframes splashBob{50%{transform:translateY(-8px) rotate(-3deg)}}
+        @keyframes splashRun{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+    </style>
 
     <!-- НЕТ зума, нет масштаба — чисто мобильное поведение -->
     <meta name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 
     <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -16,11 +30,14 @@
 </head>
 
 <body>
+<div id="splash" class="splash" role="status" aria-label="Загрузка">
+    <img src="/icons/icon-192.png" alt="" width="120" height="120">
+    <div class="splash-bar"><span></span></div>
+</div>
 <div id="app">
     <header class="app-header">
         <div class="profile-left">
             <div id="profileAvatar" class="profile-avatar">
-                🦈
                 <div id="onlineDot" class="online-dot hidden"></div>
             </div>
 
@@ -35,17 +52,20 @@
                 <span id="headerBalance">0</span>
                 <img src="src/assets/LM.png" alt="LM">
             </div>
-            <div class="header-level profile-lvl-badge">
+            <button type="button" id="headerLevelBtn" class="header-level profile-lvl-badge">
                 LVL <span id="headerLevel">0</span>
-            </div>
+            </button>
         </div>
     </header>
 
-    <!-- Кнопка авторизации -->
-    <div class="auth-block">
-        <button id="login" class="btn primary">
-            Авторизоваться через Telegram
-        </button>
+    <!-- Экран входа: оверлей поверх приложения, пока нет сессии -->
+    <div id="authScreen" class="auth-screen hidden">
+        <div class="auth-block">
+            <img src="/icons/icon-192.png" alt="" class="auth-logo">
+            <button id="login" class="btn primary">
+                Авторизоваться через Telegram
+            </button>
+        </div>
     </div>
 
     <main class="pages">
@@ -56,15 +76,15 @@
             <!-- Три плашки сверху: сила клика, кликов всего, лига -->
             <div class="farm-top-stats">
                 <div class="farm-stat-card">
-                    <div class="farm-stat-label">⚡ Сила клика</div>
+                    <div class="farm-stat-label">Сила клика</div>
                     <div class="farm-stat-value" id="farmClickPower">1</div>
                 </div>
                 <div class="farm-stat-card">
-                    <div class="farm-stat-label">🖱️ Всего кликов</div>
+                    <div class="farm-stat-label">Кликов всего</div>
                     <div class="farm-stat-value" id="farmTotalClicks">0</div>
                 </div>
                 <div class="farm-stat-card">
-                    <div class="farm-stat-label">🏆 Лига</div>
+                    <div class="farm-stat-label">Лига</div>
                     <div class="farm-stat-value" id="farmLeague">Дерево</div>
                 </div>
             </div>
@@ -75,12 +95,12 @@
                     <span>Уровень <span id="playerLevel" class="value">0</span></span>
                     <span id="levelHint" class="level-hint">Осталось: 0 кликов</span>
                 </div>
-                <div id="levelProgressBar" class="level-progress-bar"></div>
+                <div class="level-track"><div id="levelProgressBar" class="level-progress-bar"></div></div>
             </div>
 
             <!-- Активные бонусы коллекций (опционально) -->
             <div id="activeBonusesContainer" class="active-bonuses-section" style="display: none;">
-                <h3 class="bonuses-title">⭐ Активные бонусы</h3>
+                <h3 class="bonuses-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#star"/></svg> Активные бонусы</h3>
                 <div id="activeBonusesList" class="bonuses-list"></div>
             </div>
 
@@ -101,7 +121,7 @@
             <!-- ВНИЗУ: Баннер магазина (прижат к навбару) -->
             <div class="shop-banner" id="shopBanner">
                 <div class="shop-banner-text">
-                    <div class="shop-banner-title">🛍️ Магазин</div>
+                    <div class="shop-banner-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#bag"/></svg> Магазин</div>
                     <div class="shop-banner-desc">Клик · Слоты · Удача</div>
                 </div>
                 <div class="shop-banner-stats">
@@ -124,24 +144,24 @@
 
         <!-- ИГРЫ (MECHANICS.md разделы 8 & 9) -->
         <section id="pageMiniGames" class="page">
-            <h2 class="section-title">🎲 Мини-игры</h2>
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#dice"/></svg> Мини-игры</h2>
 
             <!-- Три мини-игры: Монетка, Мины, Кости (MECHANICS.md 9) -->
             <div class="mini-games-grid">
                 <div class="mini-game-card" id="openCoinflip">
-                    <div class="mini-game-icon">🪙</div>
+                    <div class="mini-game-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#flip"/></svg></div>
                     <div class="mini-game-name">Монетка</div>
                     <div class="mini-game-desc">Орёл/решка — х2</div>
                     <div class="mini-game-bet">Ставка: 50/100/500 LM</div>
                 </div>
                 <div class="mini-game-card" id="openMines">
-                    <div class="mini-game-icon">💣</div>
+                    <div class="mini-game-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#mine"/></svg></div>
                     <div class="mini-game-name">Мины</div>
                     <div class="mini-game-desc">5×5, 3 мины</div>
                     <div class="mini-game-bet">Ставка: 50/100/500 LM</div>
                 </div>
                 <div class="mini-game-card" id="openDice">
-                    <div class="mini-game-icon">🎲</div>
+                    <div class="mini-game-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#dice"/></svg></div>
                     <div class="mini-game-name">Кости</div>
                     <div class="mini-game-desc">1–6, до х6</div>
                     <div class="mini-game-bet">Ставка: 50/100/500 LM</div>
@@ -149,13 +169,13 @@
             </div>
 
             <!-- АВТОМАТЫ (MECHANICS.md 8): горизонтальный скролл по группам -->
-            <h2 class="section-title">🎰 Автоматы</h2>
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#slot"/></svg> Автоматы</h2>
             <div id="machines" class="machines-container"></div>
         </section>
 
         <!-- ИНВЕНТАРЬ (MECHANICS.md раздел 10) -->
         <section id="pageInventory" class="page">
-            <h2 class="section-title">👛 Инвентарь</h2>
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#wallet"/></svg> Инвентарь</h2>
 
             <!-- табы: Все · Коллекции -->
             <div class="inventory-tabs">
@@ -172,9 +192,9 @@
                             <span id="inventorySlotsUsed">0</span> / <span id="inventorySlotsTotal">60</span>
                         </div>
                     </div>
-                    <div class="slot-free-link">
-                        +<span id="inventorySlotsAvailable">60</span> в магазине ›
-                    </div>
+                    <button type="button" id="slotShopLink" class="slot-free-link">
+                        Свободно <span id="inventorySlotsFree">60</span> · +<span id="inventorySlotsAvailable">30</span> в магазине ›
+                    </button>
                 </div>
 
                 <!-- Полоса заполнения слотов -->
@@ -218,7 +238,7 @@
                                 LVL <span id="profilePageLevel">0</span>
                             </span>
                             <span id="profilePageLeague" class="profile-league-chip">
-                                🥉 Бронза
+                                Дерево
                             </span>
                         </div>
                     </div>
@@ -243,7 +263,7 @@
                         </div>
                         <div class="rating-sub">
                             LVL <span id="profileRatingLevelValue">0</span>,
-                            <span id="profileRatingLeagueChip">🥉 Бронза</span>
+                            <span id="profileRatingLeagueChip">Дерево</span>
                         </div>
                     </div>
 
@@ -282,8 +302,14 @@
 
             </div>
 
+            <div class="profile-shortcuts">
+                <button type="button" id="openLeaguesBtn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#trophy"/></svg><span>Лиги</span></button>
+                <button type="button" id="openRatingBtn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#star"/></svg><span>Рейтинг</span></button>
+                <button type="button" id="openShopBtn"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#bag"/></svg><span>Магазин</span></button>
+            </div>
+
             <!-- Блок "Мой прогресс" -->
-            <h3 class="profile-subtitle">📈 Мой прогресс</h3>
+            <h3 class="profile-subtitle"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#star"/></svg> Мой прогресс</h3>
             <div class="profile-stats-grid">
                 <div class="profile-stat-card">
                     <div class="label">Всего кликов</div>
@@ -304,7 +330,7 @@
             </div>
 
             <!-- Коллекция + статистика по играм -->
-            <h3 class="profile-subtitle">🎁 Коллекция и игры</h3>
+            <h3 class="profile-subtitle"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#wallet"/></svg> Коллекция и игры</h3>
             <div class="profile-stats-grid">
                 <div class="profile-stat-card">
                     <div class="label">Стоимость коллекции</div>
@@ -332,7 +358,7 @@
             <div id="profileGlobalWinrateHint" class="profile-hint">
                 Глобальный винрейт: 0%
             </div>
-            <h3 class="profile-subtitle">🏆 Рейтинг игроков</h3>
+            <h3 class="profile-subtitle"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#trophy"/></svg> Рейтинг игроков</h3>
             <div id="profileLeaderboard" class="profile-leaderboard">
                 <div class="profile-leaderboard-tabs">
                     <button id="leaderboardTabLevel" class="leaderboard-tab active">
@@ -358,11 +384,43 @@
             </div>
 
 
+            <h3 class="profile-subtitle"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#wallet"/></svg> Открытые коллекции</h3>
+            <div id="profileOpenedCollectionsContainer" class="opened-collections"></div>
+
+            <section class="about-card" aria-label="О приложении">
+                <div class="about-head">
+                    <img src="/icons/icon-192.png" alt="" class="about-logo">
+                    <div>
+                        <div class="about-name">LUdomania</div>
+                        <div class="about-sub"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#info"/></svg> О приложении</div>
+                    </div>
+                </div>
+                <p class="about-sub">Тапай по монете, прокачивай клик, лови призы в автоматах и собирай коллекции. LM — игровая валюта, настоящих денег здесь нет.</p>
+            </section>
+
+            <section class="about-card" aria-label="Akulka Projects">
+                <a class="about-head" href="https://akulka-projects.pages.dev" target="_blank" rel="noopener noreferrer">
+                    <img src="/akulka/fin.webp" alt="" class="about-logo">
+                    <div>
+                        <div class="about-name">Akulka Projects</div>
+                        <div class="about-sub">Другие наши приложения</div>
+                    </div>
+                </a>
+                <div class="about-row">
+                    <a href="https://budgetit.app/" target="_blank" rel="noopener noreferrer"><img src="/akulka/budgetit.webp" alt="" loading="lazy"><span>Budgetit</span></a>
+                    <a href="https://l1lg1tpain.github.io/TrackIt/" target="_blank" rel="noopener noreferrer"><img src="/akulka/trackit.webp" alt="" loading="lazy"><span>TrackIt</span></a>
+                    <a href="https://migry-bice.vercel.app/" target="_blank" rel="noopener noreferrer"><img src="/akulka/migry.webp" alt="" loading="lazy"><span>Migry</span></a>
+                    <a href="https://teatimer-livid.vercel.app/" target="_blank" rel="noopener noreferrer"><img src="/akulka/teatimer.webp" alt="" loading="lazy"><span>TeaTimer</span></a>
+                    <a href="https://calm-check-nine.vercel.app/" target="_blank" rel="noopener noreferrer"><img src="/akulka/calmcheck.webp" alt="" loading="lazy"><span>CalmCheck</span></a>
+                    <a href="https://hookahhub.netlify.app/" target="_blank" rel="noopener noreferrer"><img src="/akulka/hookahub.webp" alt="" loading="lazy"><span>Hookahub</span></a>
+                </div>
+            </section>
+
         </section>
 
         <!-- РЕЙТИНГ ИГРОКОВ -->
         <section id="pageLeaderboard" class="page">
-            <h2 class="section-title">🏆 Рейтинг игроков</h2>
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#trophy"/></svg> Рейтинг игроков</h2>
 
             <div class="leaderboard-tabs">
                 <button id="pageLeaderboardTabLevel" class="leaderboard-tab active">Уровень</button>
@@ -383,12 +441,12 @@
 
         <!-- МАГАЗИН УЛУЧШЕНИЙ (MECHANICS.md раздел 7) -->
         <section id="pageShop" class="page">
-            <h2 class="section-title">🛍️ Магазин улучшений</h2>
+            <h2 class="section-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#bag"/></svg> Магазин улучшений</h2>
 
             <div class="shop-upgrades">
                 <!-- 1. Сила клика -->
                 <div class="shop-card">
-                    <div class="shop-card-icon">⚡</div>
+                    <div class="shop-card-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#coin"/></svg></div>
                     <div class="shop-card-content">
                         <div class="shop-card-name">Сила клика</div>
                         <div class="shop-card-desc">
@@ -414,7 +472,7 @@
 
                 <!-- 2. Слоты инвентаря -->
                 <div class="shop-card">
-                    <div class="shop-card-icon">👛</div>
+                    <div class="shop-card-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#wallet"/></svg></div>
                     <div class="shop-card-content">
                         <div class="shop-card-name">Слоты инвентаря</div>
                         <div class="shop-card-desc">
@@ -440,7 +498,7 @@
 
                 <!-- 3. Удача -->
                 <div class="shop-card">
-                    <div class="shop-card-icon">🍀</div>
+                    <div class="shop-card-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#star"/></svg></div>
                     <div class="shop-card-content">
                         <div class="shop-card-name">Удача</div>
                         <div class="shop-card-desc">
@@ -619,27 +677,27 @@
 
     <nav class="bottom-nav">
         <div class="nav-item active" data-target="pageFarm">
-            <span class="nav-icon">🟡</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#coin"/></svg></span>
             <span class="nav-label">Фарм</span>
         </div>
 
         <div class="nav-item" data-target="pageMiniGames">
-            <span class="nav-icon">🎰</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#slot"/></svg></span>
             <span class="nav-label">Игры</span>
         </div>
 
         <div class="nav-item" data-target="pageInventory">
-            <span class="nav-icon">👛</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#wallet"/></svg></span>
             <span class="nav-label">Инвентарь</span>
         </div>
 
         <div class="nav-item" data-target="pageShop">
-            <span class="nav-icon">🛍️</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#bag"/></svg></span>
             <span class="nav-label">Магазин</span>
         </div>
 
         <div class="nav-item" data-target="pageProfile">
-            <span class="nav-icon">👤</span>
+            <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#user"/></svg></span>
             <span class="nav-label">Профиль</span>
         </div>
     </nav>
@@ -648,7 +706,7 @@
     <div id="coinflipOverlay" class="game-overlay hidden">
         <div class="game-modal">
             <button id="coinflipClose" class="modal-close">✕</button>
-            <h2>🪙 Монетка</h2>
+            <h2><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#flip"/></svg> Монетка</h2>
             <div id="coinflipCoin" class="coinflip-coin">🪙</div>
             <div class="game-controls">
                 <input id="coinflipBet" type="number" placeholder="Ставка LM" min="1" class="bet-input"/>
@@ -666,7 +724,7 @@
     <div id="minesOverlay" class="game-overlay hidden">
         <div class="game-modal">
             <button id="minesClose" class="modal-close">✕</button>
-            <h2>💣 Мины</h2>
+            <h2><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#mine"/></svg> Мины</h2>
             <div class="game-controls">
                 <input id="minesBet" type="number" placeholder="Ставка LM" min="1" class="bet-input"/>
                 <label>Мин: <input id="minesMinesCount" type="number" value="3" min="1" max="24" class="bet-input small"/></label>
@@ -683,7 +741,7 @@
     <div id="diceOverlay" class="game-overlay hidden">
         <div class="game-modal">
             <button id="diceClose" class="modal-close">✕</button>
-            <h2>🎲 Кости</h2>
+            <h2><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#dice"/></svg> Кости</h2>
             <div id="diceDisplay" class="dice-display">🎲</div>
             <div class="game-controls">
                 <input id="diceBet" type="number" placeholder="Ставка LM" min="1" class="bet-input"/>
@@ -707,11 +765,11 @@
     <div id="leaguesOverlay" class="modal-overlay hidden">
         <div class="modal-container">
             <button id="leaguesCloseBtn" class="modal-close">✕</button>
-            <h2 class="modal-title">🏆 Лиги</h2>
+            <h2 class="modal-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#trophy"/></svg> Лиги</h2>
 
             <!-- Текущая лига с прогрессом -->
             <div id="currentLeagueCard" class="current-league-card">
-                <div class="league-emoji" id="leagueEmojiTop">🌳</div>
+                <div class="league-emoji" id="leagueEmblemTop"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#trophy"/></svg></div>
                 <div class="league-name" id="leagueNameTop">Дерево</div>
                 <div class="league-progress-label">Прогресс до следующей лиги:</div>
                 <div class="league-progress-bar">
@@ -733,7 +791,7 @@
     <div id="levelsOverlay" class="modal-overlay hidden">
         <div class="modal-container">
             <button id="levelsCloseBtn" class="modal-close">✕</button>
-            <h2 class="modal-title">📈 Уровни</h2>
+            <h2 class="modal-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#star"/></svg> Уровни</h2>
 
             <div id="levelsList" class="levels-list">
                 <!-- Заполняется из JS: уровни 0-20 с информацией -->
