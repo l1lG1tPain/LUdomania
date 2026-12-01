@@ -3,8 +3,8 @@
 // 🧪 Поддержка локального тестирования
 import './local-dev.js';
 
-import { auth, db } from "./firebase.js";
-import { signInWithCustomToken, onAuthStateChanged } from "firebase/auth";
+import { auth, db, telegramUserId } from "./firebase.js";
+import { signInWithCustomToken, onAuthStateChanged, signOut } from "firebase/auth";
 import { isMockAuthed, getMockUser } from './local-dev.js';
 import { getShopItem, getUpgradeCounts, getPurchasePatch, getLuck, getSlotsTotal } from './shopLogic.js';
 import { renderLeagues, renderLevels } from './progressView.js';
@@ -63,6 +63,7 @@ import { initDice }     from "./games/dice.js";
 
 // Авторизация
 const loginBtn = document.getElementById("login");
+const authLoaderEl = document.getElementById("authLoader");
 
 // Профильный хедер
 const profileAvatarEl = document.getElementById("profileAvatar");
@@ -2689,9 +2690,26 @@ if (machineOverlayEl) {
 
 // ==================== Авторизация через Telegram ====================
 
+// Пока идёт вход — лоадер; кнопка нужна только в браузере и для повтора после ошибки
+function setAuthPending(pending, buttonText) {
+    authLoaderEl?.classList.toggle("hidden", !pending);
+    if (!loginBtn) return;
+    loginBtn.classList.toggle("hidden", pending);
+    loginBtn.disabled = pending;
+    if (buttonText) loginBtn.innerText = buttonText;
+}
+
+// Бесплатный Render после простоя отвечает долго, поэтому таймаут с запасом
+const AUTH_TIMEOUT_MS = 90000;
+
 async function loginWithTelegram() {
     if (authInProgress) return;
     authInProgress = true;
+    setAuthPending(true);
+
+    const abort   = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), AUTH_TIMEOUT_MS);
+    let signedIn  = false;
 
     try {
         if (!isTelegramWebApp()) {
@@ -2704,6 +2722,7 @@ async function loginWithTelegram() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ initData }),
+            signal: abort.signal,
         });
 
         if (!res.ok) {
@@ -2720,17 +2739,25 @@ async function loginWithTelegram() {
         }
 
         await signInWithCustomToken(auth, token);
+        signedIn = true;
     } catch (e) {
         console.error("loginWithTelegram error", e);
         showToast("Ошибка авторизации, попробуй ещё раз");
     } finally {
+        clearTimeout(timeout);
         authInProgress = false;
+        if (!signedIn) setAuthPending(false, "Повторить вход");
     }
 }
 
 if (loginBtn) {
-    loginBtn.addEventListener("click", () => {
-        loginWithTelegram();
+    loginBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (isTelegramWebApp()) {
+            loginWithTelegram();
+        } else {
+            startBrowserAuth();
+        }
     });
 }
 
@@ -2745,23 +2772,19 @@ async function handleAuthStateChange(user) {
         setAuthScreen(true);
         hideSplash();
 
-        if (loginBtn) {
-            loginBtn.classList.remove("hidden");
-            loginBtn.disabled = false;
-            loginBtn.innerText = "Войти через Telegram";
-
-            // РЕШАЕМ: Бот или Браузер?
-            if (isTelegramWebApp()) {
-                // Мы в Mini App — запускаем тихий вход
-                await loginWithTelegram();
-            } else {
-                // Мы в обычном браузере — вешаем событие на клик
-                loginBtn.onclick = (e) => {
-                    e.preventDefault();
-                    startBrowserAuth();
-                };
-            }
+        // РЕШАЕМ: Бот или Браузер?
+        if (isTelegramWebApp()) {
+            // Мы в Mini App — запускаем тихий вход
+            await loginWithTelegram();
+        } else {
+            setAuthPending(false, "Войти через Telegram");
         }
+        return;
+    }
+
+    // Сессия не от этого Telegram-аккаунта: выходим до любых чтений и записей
+    if (telegramUserId && user.uid !== `tg_${telegramUserId}`) {
+        await signOut(auth);
         return;
     }
 
@@ -2771,8 +2794,9 @@ async function handleAuthStateChange(user) {
     setAuthScreen(false);
     hideSplash();
 
+    // Профиль из initData дописываем только в документ самого этого пользователя
     const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user || null;
-    await ensureGameFields(uid, tgUser);
+    await ensureGameFields(uid, uid === `tg_${tgUser?.id}` ? tgUser : null);
 
     subscribeToUser(uid);
     subscribeToInventory(uid);

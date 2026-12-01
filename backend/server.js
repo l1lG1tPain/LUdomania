@@ -65,6 +65,17 @@ admin.initializeApp({
 const firestore  = admin.firestore();
 const FieldValue = admin.firestore.FieldValue;
 
+// Обновляет профиль при входе; createdAt ставится только один раз
+async function saveUserProfile(userRef, profile) {
+    await firestore.runTransaction(async (tx) => {
+        const snap = await tx.get(userRef);
+        const now  = FieldValue.serverTimestamp();
+        const data = { ...profile, lastLogin: now };
+        if (!snap.data()?.createdAt) data.createdAt = now;
+        tx.set(userRef, data, { merge: true });
+    });
+}
+
 // ==== Config ====
 const BOT_TOKEN           = process.env.TELEGRAM_BOT_TOKEN;
 const BROWSER_AUTH_SECRET = process.env.BROWSER_AUTH_SECRET;
@@ -128,22 +139,16 @@ app.post('/auth/telegram', async (req, res) => {
         const telegramId = tgUser.id;
         const uid        = `tg_${telegramId}`;
         const akulkaId   = makeAkulkaId(telegramId);
-        const now        = FieldValue.serverTimestamp();
 
         const userRef = firestore.collection('users').doc(uid);
 
-        await userRef.set(
-            {
-                telegram_id: telegramId,
-                akulkaId,
-                username:  tgUser.username || null,
-                firstName: tgUser.first_name || '',
-                photoUrl:  tgUser.photo_url || null,
-                lastLogin: now,
-                createdAt: now,
-            },
-            { merge: true }
-        );
+        await saveUserProfile(userRef, {
+            telegram_id: telegramId,
+            akulkaId,
+            username:  tgUser.username || null,
+            firstName: tgUser.first_name || '',
+            photoUrl:  tgUser.photo_url || null,
+        });
 
         const customToken = await admin.auth().createCustomToken(uid, {
             telegram_id: telegramId,
@@ -215,21 +220,15 @@ app.post('/auth/browser/confirm', async (req, res) => {
         const firstName  = user.first_name || '';
         const photoUrl   = user.photo_url || null;
 
-        const now     = FieldValue.serverTimestamp();
         const userRef = firestore.collection('users').doc(uid);
 
-        await userRef.set(
-            {
-                telegram_id: telegramId,
-                akulkaId,
-                username,
-                firstName,
-                photoUrl,
-                lastLogin: now,
-                createdAt: now,
-            },
-            { merge: true }
-        );
+        await saveUserProfile(userRef, {
+            telegram_id: telegramId,
+            akulkaId,
+            username,
+            firstName,
+            photoUrl,
+        });
 
         const customToken = await admin.auth().createCustomToken(uid, {
             telegram_id: telegramId,
@@ -270,21 +269,15 @@ app.post('/auth/bot/register', async (req, res) => {
         const firstName  = user.first_name || "";
         const photoUrl   = user.photo_url || null;
 
-        const now     = FieldValue.serverTimestamp();
         const userRef = firestore.collection("users").doc(uid);
 
-        await userRef.set(
-            {
-                telegram_id: telegramId,
-                akulkaId,
-                username,
-                firstName,
-                photoUrl,
-                lastLogin: now,
-                createdAt: now,
-            },
-            { merge: true }
-        );
+        await saveUserProfile(userRef, {
+            telegram_id: telegramId,
+            akulkaId,
+            username,
+            firstName,
+            photoUrl,
+        });
 
         return res.json({ ok: true });
     } catch (err) {

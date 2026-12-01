@@ -13,8 +13,15 @@ const firebaseConfig = {
     measurementId: "G-DLVBGCVZLH"
 };
 
-// Инициализация Firebase
-const app = initializeApp(firebaseConfig);
+// Telegram-пользователь Mini App; вне Telegram — null
+const webApp = window.Telegram?.WebApp;
+export const telegramUserId = (webApp?.initData && webApp.initDataUnsafe?.user?.id) || null;
+
+// Инициализация Firebase. Имя приложения входит в ключ сохранённой сессии:
+// у каждого Telegram-аккаунта на устройстве она своя и чужую не перетирает.
+const app = telegramUserId
+    ? initializeApp(firebaseConfig, `tg_${telegramUserId}`)
+    : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db   = getFirestore(app);
