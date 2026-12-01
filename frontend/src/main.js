@@ -3287,10 +3287,12 @@ function renderLeaderboard() {
         }
 
         row.innerHTML = `
-            <span class="lb-row-name">${user.name || "Игрок"}</span>
+            <span class="lb-row-name"></span>
             <span class="lb-row-metric">${metricValue}</span>
             <span class="lb-row-place">#${index + 1}</span>
         `;
+        // ник задаёт сам игрок — только textContent
+        row.querySelector(".lb-row-name").textContent = user.name || "Игрок";
 
         leaderboardList.appendChild(row);
     });

@@ -73,73 +73,75 @@
 
         <!-- ФАРМ (MECHANICS.md раздел 6) -->
         <section id="pageFarm" class="page active">
+            <!-- Первый экран: монета и магазин; бонусы ниже -->
+            <div class="farm-main">
+                <!-- Три плашки сверху: сила клика, кликов всего, лига -->
+                <div class="farm-top-stats">
+                    <div class="farm-stat-card">
+                        <div class="farm-stat-label">Сила клика</div>
+                        <div class="farm-stat-value" id="farmClickPower">1</div>
+                    </div>
+                    <div class="farm-stat-card">
+                        <div class="farm-stat-label">Кликов всего</div>
+                        <div class="farm-stat-value" id="farmTotalClicks">0</div>
+                    </div>
+                    <div class="farm-stat-card">
+                        <div class="farm-stat-label">Лига</div>
+                        <div class="farm-stat-value" id="farmLeague">Дерево</div>
+                    </div>
+                </div>
 
-            <!-- Три плашки сверху: сила клика, кликов всего, лига -->
-            <div class="farm-top-stats">
-                <div class="farm-stat-card">
-                    <div class="farm-stat-label">Сила клика</div>
-                    <div class="farm-stat-value" id="farmClickPower">1</div>
+                <!-- Прогресс уровня - полоса с градиентом -->
+                <div class="level-progress-container">
+                    <div class="level-progress-label">
+                        <span>Уровень <span id="playerLevel" class="value">0</span></span>
+                        <span id="levelHint" class="level-hint">Осталось: 0 кликов</span>
+                    </div>
+                    <div class="level-track"><div id="levelProgressBar" class="level-progress-bar"></div></div>
                 </div>
-                <div class="farm-stat-card">
-                    <div class="farm-stat-label">Кликов всего</div>
-                    <div class="farm-stat-value" id="farmTotalClicks">0</div>
-                </div>
-                <div class="farm-stat-card">
-                    <div class="farm-stat-label">Лига</div>
-                    <div class="farm-stat-value" id="farmLeague">Дерево</div>
-                </div>
-            </div>
 
-            <!-- Прогресс уровня - полоса с градиентом -->
-            <div class="level-progress-container">
-                <div class="level-progress-label">
-                    <span>Уровень <span id="playerLevel" class="value">0</span></span>
-                    <span id="levelHint" class="level-hint">Осталось: 0 кликов</span>
+                <!-- ЦЕНТР: Монета 276px с тенью и свечением (MECHANICS.md: lmBob 3s в покое, lmPop .28s на тап) -->
+                <div id="bigClickArea" class="big-click-area">
+                    <div class="coin-glow"></div>
+                    <img id="bigClick" class="big-click" src="src/assets/LudoMoney.png" alt="LudoMoney" />
                 </div>
-                <div class="level-track"><div id="levelProgressBar" class="level-progress-bar"></div></div>
+
+                <!-- Под монетой: "+N LM ЗА ТАП" -->
+                <div class="click-info" id="clickInfoText">
+                    +<span id="clickPowerDisplay">1</span> LM ЗА ТАП
+                </div>
+
+                <!-- Сюда JS будет добавлять плавающие +N текст (lmFloat анимация) -->
+                <div id="floatingTextsContainer" class="floating-texts-container"></div>
+
+                <!-- ВНИЗУ: Баннер магазина (прижат к навбару) -->
+                <div class="shop-banner" id="shopBanner">
+                    <div class="shop-banner-text">
+                        <div class="shop-banner-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#bag"/></svg> Магазин</div>
+                        <div class="shop-banner-desc">Клик · Слоты · Удача</div>
+                    </div>
+                    <div class="shop-banner-stats">
+                        <div class="shop-stat">
+                            <div class="shop-stat-label">Клик</div>
+                            <div class="shop-stat-value" id="shopClickCost">10</div>
+                        </div>
+                        <div class="shop-stat">
+                            <div class="shop-stat-label">Слоты</div>
+                            <div class="shop-stat-value" id="shopSlotsInfo">60/60</div>
+                        </div>
+                        <div class="shop-stat">
+                            <div class="shop-stat-label">Удача</div>
+                            <div class="shop-stat-value" id="shopLuckInfo">0%</div>
+                        </div>
+                    </div>
+                    <span class="shop-banner-chevron">›</span>
+                </div>
             </div>
 
             <!-- Активные бонусы коллекций (опционально) -->
             <div id="activeBonusesContainer" class="active-bonuses-section" style="display: none;">
                 <h3 class="bonuses-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#star"/></svg> Активные бонусы</h3>
                 <div id="activeBonusesList" class="bonuses-list"></div>
-            </div>
-
-            <!-- ЦЕНТР: Монета 276px с тенью и свечением (MECHANICS.md: lmBob 3s в покое, lmPop .28s на тап) -->
-            <div id="bigClickArea" class="big-click-area">
-                <div class="coin-glow"></div>
-                <img id="bigClick" class="big-click" src="src/assets/LudoMoney.png" alt="LudoMoney" />
-            </div>
-
-            <!-- Под монетой: "+N LM ЗА ТАП" -->
-            <div class="click-info" id="clickInfoText">
-                +<span id="clickPowerDisplay">1</span> LM ЗА ТАП
-            </div>
-
-            <!-- Сюда JS будет добавлять плавающие +N текст (lmFloat анимация) -->
-            <div id="floatingTextsContainer" class="floating-texts-container"></div>
-
-            <!-- ВНИЗУ: Баннер магазина (прижат к навбару) -->
-            <div class="shop-banner" id="shopBanner">
-                <div class="shop-banner-text">
-                    <div class="shop-banner-title"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#bag"/></svg> Магазин</div>
-                    <div class="shop-banner-desc">Клик · Слоты · Удача</div>
-                </div>
-                <div class="shop-banner-stats">
-                    <div class="shop-stat">
-                        <div class="shop-stat-label">Клик</div>
-                        <div class="shop-stat-value" id="shopClickCost">10</div>
-                    </div>
-                    <div class="shop-stat">
-                        <div class="shop-stat-label">Слоты</div>
-                        <div class="shop-stat-value" id="shopSlotsInfo">60/60</div>
-                    </div>
-                    <div class="shop-stat">
-                        <div class="shop-stat-label">Удача</div>
-                        <div class="shop-stat-value" id="shopLuckInfo">0%</div>
-                    </div>
-                </div>
-                <span class="shop-banner-chevron">›</span>
             </div>
         </section>
 
@@ -376,7 +378,7 @@
                 <div class="profile-leaderboard-header">
                     <span class="pl-col-name">НИК</span>
                     <span class="pl-col-metric">ХАРАКТЕРИСТИКА</span>
-                    <span class="pl-col-place">№</span>
+                    <span class="pl-col-place">#</span>
                 </div>
 
                 <div id="profileLeaderboardList" class="profile-leaderboard-list">
@@ -432,7 +434,7 @@
             <div class="leaderboard-header">
                 <span class="lb-col-name">НИК</span>
                 <span class="lb-col-metric">ХАРАКТЕРИСТИКА</span>
-                <span class="lb-col-place">№</span>
+                <span class="lb-col-place">#</span>
             </div>
 
             <div id="leaderboardList" class="leaderboard-list">

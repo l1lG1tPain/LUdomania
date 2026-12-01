@@ -100,10 +100,12 @@ function renderList() {
         const metricText = getMetricText(user, metric);
 
         row.innerHTML = `
-            <span class="pl-name">${user.name}</span>
-            <span class="pl-metric">${metricText}</span>
-            <span class="pl-place">#${place}</span>
+            <span class="pl-row-name"></span>
+            <span class="pl-row-metric">${metricText}</span>
+            <span class="pl-row-place">#${place}</span>
         `;
+        // ник задаёт сам игрок — только textContent
+        row.querySelector(".pl-row-name").textContent = user.name;
 
         dom.listEl.appendChild(row);
     });
