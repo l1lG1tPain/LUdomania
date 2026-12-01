@@ -218,7 +218,7 @@ const mines    = initMines({ getBalance, getToken, onBalanceChange });
 const dice     = initDice({ getBalance, getToken, onBalanceChange });
 
 // В начале main.js
-const API_BASE = "https://ludomania-app.vercel.app";
+const API_BASE = "https://ludomania.onrender.com";
 const BOT_USERNAME = "LUdomania_app_bot";
 
 // Функция для запуска процесса в браузере
