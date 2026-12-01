@@ -570,7 +570,7 @@ function describeCollectionBonus(bonus) {
 /**
  * Отрисовывает список открытых коллекций с их бонусами
  */
-export function renderOpenedCollections(openedCollectionIds = [], allCollections = {}) {
+export function renderOpenedCollections(openedCollectionIds = [], allCollections = {}, renderIcon = null) {
     ensureOpenedCollectionsDom();
     const container = domOpenedCollections.containerEl;
     
@@ -593,35 +593,22 @@ export function renderOpenedCollections(openedCollectionIds = [], allCollections
         const item = document.createElement("div");
         item.className = "opened-collection-item";
         
-        const header = document.createElement("div");
-        header.className = "opened-collection-header";
-        
-        const title = document.createElement("div");
-        title.className = "opened-collection-title";
-        
-        const emoji = document.createElement("span");
-        emoji.className = "opened-collection-emoji";
-        emoji.textContent = collection.emoji || "🎯";
-        
-        const name = document.createElement("span");
+        // иконки призов коллекции
+        const icons = document.createElement("div");
+        icons.className = "opened-collection-icons";
+        (collection.requiredPrizeIds || []).forEach((prizeId) => {
+            const icon = document.createElement("span");
+            icon.className = "opened-collection-icon";
+            if (renderIcon) renderIcon(icon, prizeId);
+            icons.appendChild(icon);
+        });
+        item.appendChild(icons);
+
+        const name = document.createElement("div");
+        name.className = "opened-collection-title";
         name.textContent = collection.name || collectionId;
-        
-        title.appendChild(emoji);
-        title.appendChild(name);
-        
-        const status = document.createElement("div");
-        status.style.fontSize = "9px";
-        status.style.color = "#4ade80";
-        status.style.fontWeight = "bold";
-        status.style.textTransform = "uppercase";
-        status.style.letterSpacing = "0.5px";
-        status.textContent = "✓ Открыта";
-        
-        header.appendChild(title);
-        header.appendChild(status);
-        
-        item.appendChild(header);
-        
+        item.appendChild(name);
+
         // Описание бонуса
         if (collection.bonus) {
             const bonusText = document.createElement("div");

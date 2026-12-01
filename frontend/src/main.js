@@ -980,7 +980,7 @@ function renderCollectionsFromInventory(items) {
 
         const card = document.createElement("div");
         card.className = "collection-card";
-        if (!completed) card.classList.add("collection-card--locked");
+        card.classList.add(completed ? "collection-card--done" : "collection-card--locked");
 
         const header = document.createElement("div");
         header.className = "collection-card-header";
@@ -1005,13 +1005,21 @@ function renderCollectionsFromInventory(items) {
 
         const progressEl = document.createElement("div");
         progressEl.className = "collection-progress";
-        progressEl.textContent = `${ownedCount} / ${total || required.length || 0}`;
+        progressEl.textContent = `${completed ? "✓ " : ""}${ownedCount} / ${total || required.length || 0}`;
 
         header.appendChild(emojiWrap);
         header.appendChild(main);
         header.appendChild(progressEl);
 
         card.appendChild(header);
+
+        const bar = document.createElement("div");
+        bar.className = "collection-bar";
+        const barFill = document.createElement("div");
+        barFill.className = "collection-bar-fill";
+        barFill.style.width = `${Math.round(entry.progress * 100)}%`;
+        bar.appendChild(barFill);
+        card.appendChild(bar);
 
         // призы коллекции
         const prizesRow = document.createElement("div");
@@ -1205,7 +1213,7 @@ function renderInventory(items) {
 
     totalCollectionValue = totalValue;
 
-    renderOpenedCollections(openedCollections, COLLECTIONS);
+    renderOpenedCollections(openedCollections, COLLECTIONS, renderPrizeIcon);
     displayActiveBonuses(openedCollections);
     updateProfileCollectionValue(totalValue, totalCount);
     renderStatsFromState();
@@ -1375,7 +1383,7 @@ function subscribeToUser(userUid) {
         );
         
         // Отрисовываем открытые коллекции
-        renderOpenedCollections(openedCollections, COLLECTIONS);
+        renderOpenedCollections(openedCollections, COLLECTIONS, renderPrizeIcon);
 
         displayActiveBonuses(openedCollections);
         initProfileLeaderboards(uid, {
@@ -1598,7 +1606,7 @@ function startMockSession() {
 
     renderStatsFromState();
     renderProfileFromUserDoc(data, currentLevel, balance);
-    renderOpenedCollections([], COLLECTIONS);
+    renderOpenedCollections([], COLLECTIONS, renderPrizeIcon);
     renderInventory([]);
     renderMachines();
     setAuthScreen(false);
@@ -1789,8 +1797,8 @@ function renderMachines() {
                     <img src="${imgSrc}" alt="${m.name}" style="width:100%; height:100%; object-fit: contain;">
                 </div>
                 <div class="machine-chance">${effPct}%</div>
-                <div class="machine-price">${priceText}</div>
                 <div class="machine-name">${m.name}</div>
+                <div class="machine-price">${priceText} LM</div>
                 <div class="machine-stats">${userSpins} игр</div>
             `;
 
@@ -3385,24 +3393,24 @@ function displayActiveBonuses(openedCollections) {
     const items = [];
     
     if (bonuses.clickMultiplier > 1) {
-        items.push({ icon: "✖️", name: "Множитель клика", value: `×${bonuses.clickMultiplier.toFixed(1)}` });
+        items.push({ icon: "coin", name: "Множитель клика", value: `×${bonuses.clickMultiplier.toFixed(1)}` });
     }
     if (bonuses.globalMultiplier > 1) {
-        items.push({ icon: "🌍", name: "Глобальный множитель", value: `×${bonuses.globalMultiplier.toFixed(1)}` });
+        items.push({ icon: "star", name: "Глобальный множитель", value: `×${bonuses.globalMultiplier.toFixed(1)}` });
     }
     if (bonuses.sellBonus > 0) {
-        items.push({ icon: "💰", name: "Бонус продажи", value: `+${bonuses.sellBonus.toFixed(0)}%` });
+        items.push({ icon: "bag", name: "Бонус продажи", value: `+${bonuses.sellBonus.toFixed(0)}%` });
     }
     if (bonuses.upgradeDiscount > 0) {
-        items.push({ icon: "⚙️", name: "Скидка на улучшения", value: `−${bonuses.upgradeDiscount.toFixed(0)}%` });
+        items.push({ icon: "slot", name: "Скидка на улучшения", value: `−${bonuses.upgradeDiscount.toFixed(0)}%` });
     }
     if (bonuses.passiveIncome > 0) {
-        items.push({ icon: "💸", name: "Пассивный доход", value: `+${bonuses.passiveIncome.toFixed(0)} LM` });
+        items.push({ icon: "wallet", name: "Пассивный доход", value: `+${bonuses.passiveIncome.toFixed(0)} LM` });
     }
     
     list.innerHTML = items.map(item => `
         <div class="bonus-item">
-            <span class="bonus-icon">${item.icon}</span>
+            <span class="bonus-icon"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#${item.icon}"/></svg></span>
             <span class="bonus-name">${item.name}</span>
             <span class="bonus-value">${item.value}</span>
         </div>

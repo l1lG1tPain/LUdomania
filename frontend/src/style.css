@@ -3922,3 +3922,62 @@ body::before {
 .bonus-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; background: none; border: 0; font-family: inherit; font-size: 12px; text-transform: none; }
 .bonus-name { flex: 1; color: var(--muted); }
 .bonus-value { font-weight: 700; color: var(--lime); }
+
+/* --- профиль: отступ от шапки --- */
+#pageProfile { padding-top: 14px; }
+
+/* --- открытые коллекции в профиле: миниатюры --- */
+.opened-collections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.opened-collections-empty { grid-column: 1 / -1; padding: 16px; text-align: center; font-size: 12px; color: var(--muted); border: 1px dashed rgba(255, 255, 255, .18); border-radius: 14px; }
+.opened-collection-item { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px; text-align: center; border-radius: 14px; border: 1px solid rgba(119, 251, 70, .35); background: linear-gradient(180deg, rgba(119, 251, 70, .10), rgba(255, 255, 255, .05) 60%); }
+.opened-collection-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.opened-collection-icon { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: rgba(255, 255, 255, .08); font-size: 18px; line-height: 1; }
+.opened-collection-icon .prize-icon-img { width: 26px; height: 26px; }
+.opened-collection-title { font-size: 12px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.opened-collection-bonus { font-size: 10px; line-height: 1.35; color: var(--lime); overflow-wrap: anywhere; }
+
+/* --- коллекции в инвентаре --- */
+.collections-list { display: flex; flex-direction: column; gap: 12px; }
+.collections-list .collection-card { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; }
+.collections-list .collection-card--done { border-color: rgba(119, 251, 70, .7); background: linear-gradient(180deg, rgba(119, 251, 70, .14), rgba(255, 255, 255, .05) 55%); }
+.collection-card-header { display: flex; align-items: center; gap: 10px; }
+.collection-emoji { flex: none; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(255, 255, 255, .09); font-size: 26px; }
+.collection-main { flex: 1; min-width: 0; }
+.collections-list .collection-name { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.25; text-transform: none; color: var(--text); overflow-wrap: anywhere; }
+.collections-list .collection-bonus { margin: 3px 0 0; font-size: 11px; font-weight: 600; line-height: 1.35; text-transform: none; color: var(--lime); }
+.collections-list .collection-progress { flex: none; align-self: flex-start; margin: 0; padding: 4px 9px; border-radius: 99px; background: rgba(255, 255, 255, .09); font-family: inherit; font-size: 11px; font-weight: 800; color: var(--text); white-space: nowrap; }
+.collections-list .collection-card--done .collection-progress { background: var(--lime); color: #0c2406; }
+.collection-bar { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .09); overflow: hidden; }
+.collection-bar-fill { height: 100%; border-radius: 99px; background: var(--lime); }
+.collection-prizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.collection-prize { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; text-align: center; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .07); }
+.collection-prize-icon { font-size: 34px; line-height: 1; }
+.collection-prize-name { max-width: 100%; font-size: 10px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.collection-prize--missing { border-style: dashed; background: rgba(255, 255, 255, .02); }
+.collection-prize--missing .collection-prize-icon { filter: grayscale(1); opacity: .35; }
+.collection-prize--missing .collection-prize-name { color: var(--muted); }
+
+/* --- активные бонусы: плитки --- */
+.bonuses-title { margin: 0 0 10px; font-size: 13px; }
+.bonuses-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bonus-item { min-width: 0; display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-areas: "icon value" "icon name"; align-content: center; column-gap: 8px; padding: 8px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .05); }
+.bonus-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.bonus-icon { grid-area: icon; align-self: center; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(119, 251, 70, .14); color: var(--lime); font-size: 16px; }
+.bonus-value { grid-area: value; font-size: 16px; font-weight: 800; line-height: 1.15; }
+.bonus-name { grid-area: name; font-size: 10px; line-height: 1.25; }
+
+/* --- игры: крупнее заголовки и автоматы, цена отдельной строкой --- */
+#pageMiniGames .section-title { font-size: 18px; }
+.machine-level-title { margin: 0 0 8px; padding-left: 2px; font-size: 14px; font-weight: 800; }
+.machine-card { flex: 0 0 144px; }
+.machine-card .machine-preview { height: 128px; }
+.machine-card .machine-chance { font-size: 9px; }
+.machine-card .machine-name { padding: 8px 8px 0; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.3; text-transform: none; letter-spacing: 0; }
+.machine-card .machine-price { position: static; margin: 6px 8px 0; font-size: 10px; line-height: 1.4; text-shadow: none; color: var(--gold); }
+.machine-card .machine-stats { padding: 3px 8px 10px; font-family: inherit; font-size: 10px; text-transform: none; letter-spacing: 0; }
+
+/* призы из двух эмодзи — в одну строку */
+.opened-collection-icon { width: auto; min-width: 30px; padding: 0 2px; white-space: nowrap; }
+.collection-prize-icon { width: auto; min-width: 56px; white-space: nowrap; }
+.opened-collection-icon .prize-icon-img { flex: none; }
+.collection-prize-icon .prize-icon-img { width: 56px; flex: none; }
