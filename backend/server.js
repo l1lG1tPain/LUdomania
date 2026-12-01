@@ -867,6 +867,34 @@ app.get('/', (req, res) => {
     res.send('LUdomania auth/spin server is running');
 });
 
+// ===================================================================
+// Telegram-бот через webhook (адрес сервиса Render задаёт сам)
+// ===================================================================
+const PUBLIC_URL = process.env.RENDER_EXTERNAL_URL;
+
+if (PUBLIC_URL && BOT_TOKEN) {
+    const bot = require('./bot');
+    const path = '/telegram/webhook';
+    const secretToken = crypto
+        .createHmac('sha256', BOT_TOKEN)
+        .update('telegram-webhook')
+        .digest('hex');
+
+    const handleWebhook = bot.webhookCallback(path, { secretToken });
+    app.use((req, res, next) => {
+        // ошибка бота не должна ронять сервер авторизации
+        handleWebhook(req, res, next).catch((err) => {
+            console.error('webhook error:', err.message);
+            if (!res.headersSent) res.sendStatus(500);
+        });
+    });
+
+    bot.telegram
+        .setWebhook(`${PUBLIC_URL}${path}`, { secret_token: secretToken })
+        .then(() => console.log('🤖 Telegram webhook установлен'))
+        .catch((err) => console.error('setWebhook error:', err.message));
+}
+
 app.listen(PORT, () => {
     console.log(`🚀 Auth server listening on port ${PORT}`);
 });

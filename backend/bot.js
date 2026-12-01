@@ -109,9 +109,20 @@ bot.command("login", async (ctx) => {
 // ==============================
 // Запуск
 // ==============================
-bot.launch().then(() => {
-    console.log("🤖 LUdomania bot is running");
+bot.catch((err) => {
+    console.error("bot error:", err.message || err);
 });
 
-process.once("SIGINT", () => bot.stop("SIGINT"));
-process.once("SIGTERM", () => bot.stop("SIGTERM"));
+// Отдельный запуск (npm run bot) — long polling.
+// На сервере бот подключается из server.js через webhook.
+// Внимание: launch() снимает webhook, с боевым токеном локально не запускать.
+if (require.main === module) {
+    bot.launch().then(() => {
+        console.log("🤖 LUdomania bot is running");
+    });
+
+    process.once("SIGINT", () => bot.stop("SIGINT"));
+    process.once("SIGTERM", () => bot.stop("SIGTERM"));
+}
+
+module.exports = bot;
